@@ -125,3 +125,16 @@ test('a test is scored by row and by kind', () => {
   assert.deepEqual(r.byKind.fact, { right: 1, wrong: 0, blank: 0 });
   assert.deepEqual(r.byKind.round, { right: 0, wrong: 0, blank: 0 });
 });
+
+test('every language names the trophy cups and their shelf in the shop', () => {
+  require('../i18n.js');
+  const { I18N } = globalThis;
+  for (const lang of I18N.LANGS) {
+    const t = I18N.STRINGS[lang];
+    assert.ok(t.cupShelf, lang);
+    const names = ['cup85', 'cup90', 'cup95', 'cup100'].map((id) => t.trophyName(id));
+    for (const name of names) assert.ok(name && !name.includes('undefined'), lang + ' ' + name);
+    assert.equal(new Set(names).size, 4, lang);
+    assert.ok(t.trophyName('bronze') && !t.trophyName('bronze').includes('undefined'), lang);
+  }
+});

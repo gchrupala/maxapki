@@ -371,6 +371,7 @@
   /* Shop */
   .shop-balance { display: flex; align-items: center; gap: 0.2rem; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--coin-ink); }
   .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.75rem; }
+  .shop-grid .shop-group { grid-column: 1 / -1; margin: 0.6rem 0 0; }
   .shop-item {
     display: flex;
     flex-direction: column;
@@ -440,6 +441,64 @@
   .confetti.dust, .confetti.globe { z-index: 32; }
   /* BiologiaMax: the butterflies fly over everything, the message too. */
   .confetti.flutter { z-index: 34; }
+  /* MnożenieMax: the test papers, the plane and its banner over the message,
+     and the ropes and the net over them. */
+  .paper-show { position: fixed; inset: 0; z-index: 33; overflow: hidden; pointer-events: none; direction: ltr; }
+  .confetti.net { z-index: 35; }
+  .test-paper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 0.75em 0.5em 0.35em 0.95em;
+    border: 1px solid #c9d3e3;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent 12%, #f4a5a0 12%, #f4a5a0 13.5%, transparent 13.5%), #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+    visibility: hidden;
+    will-change: transform;
+  }
+  .test-paper i { display: block; height: 2px; border-radius: 1px; background: #9aa6bd; }
+  .test-paper b {
+    margin-top: auto;
+    align-self: flex-end;
+    border-bottom: 2px solid #d62828;
+    color: #d62828;
+    font-family: var(--font-display);
+    font-size: 1em;
+    font-weight: 800;
+    line-height: 1.1;
+    transform: rotate(-8deg);
+  }
+  .plane, .plane-flag { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
+  .plane svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .plane .prop { transform-box: fill-box; transform-origin: center; animation: prop 0.09s linear infinite alternate; }
+  @keyframes prop { to { transform: scaleY(0.15); } }
+  .plane-cloth {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 3px solid var(--metal);
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.2);
+    transform-origin: right center;
+    animation: flag-wave 0.7s ease-in-out infinite alternate;
+  }
+  .plane-cloth .trophy-icon { width: 82%; height: 82%; }
+  @keyframes flag-wave { from { transform: skewY(3deg) scaleX(0.97); } to { transform: skewY(-3deg) scaleX(1); } }
+  /* A trophy cup's message stays until the net takes it. */
+  .trophy-banner.stays { animation: trophy-stays 1s ease-out forwards; }
+  @keyframes trophy-stays {
+    0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+    40% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+    64%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  }
   .trophy-banner.vanish { animation: vanish 0.4s ease-in forwards; }
   @keyframes vanish {
     from { opacity: 1; transform: translateX(-50%) scale(1); }
@@ -2064,6 +2123,15 @@
     ['obsidian', 400, 41, '#5a6272', '#1b1f27', '#0a0c10', '#000000'],
     ['opal', 450, 43, '#ffffff', '#cfeef0', '#d9b8e8', '#6a5a8a'],
   ].map(([id, price, prime, ...colors]) => ({ id, price, prime, colors }));
+  // MnożenieMax: trophy cups for the two-digit sums, each with a test score
+  // on it. Their prices add up to about what the 72 two-digit cards pay
+  // (about 1200 coins).
+  const CUPS = [
+    ['cup85', 150, 85, '#ffd9b0', '#cd7f32', '#9a5a1e', '#6b3a10'],
+    ['cup90', 250, 90, '#ffffff', '#cfd5dc', '#9aa3ad', '#5f6874'],
+    ['cup95', 400, 95, '#fff6c4', '#ffc928', '#e09a00', '#9c6200'],
+    ['cup100', 600, 100, '#ffffff', '#bff3ff', '#6fd3ee', '#2b8aa8'],
+  ].map(([id, price, score, ...colors]) => ({ id, price, score, colors, cup: true }));
   // StoliceMax: souvenirs of famous sights, each with the country whose
   // capital it stands in (the pyramids stand in Giza, part of greater Cairo).
   const SOUVENIRS = [
@@ -2234,7 +2302,7 @@
       fastSeconds: SRS.DEFAULTS.fastSeconds,
       settings: () => ({ size: 12, tables: range(12).concat(DEFAULT_EXTRAS), newPerDay: 10, retention: 0.9, answerTime: 10,
         twoDigit: TWO_DIGIT.MULTIPLIERS.slice(), rowSeconds: TWO_DIGIT.ROW_SECONDS }),
-      rewards: TROPHIES,
+      rewards: TROPHIES.concat(CUPS),
       strings: () => ({}),
     },
     capitals: {
@@ -4966,7 +5034,7 @@
       }
       defs.appendChild(g);
     };
-    for (const { id, colors: [hi, mid, lo, deep] } of TROPHIES.concat(SOUVENIRS, GLASSWARE, PRIZES, CITIES, ATLASES, PLANET_TROPHIES, SPECIMENS)) {
+    for (const { id, colors: [hi, mid, lo, deep] } of TROPHIES.concat(CUPS, SOUVENIRS, GLASSWARE, PRIZES, CITIES, ATLASES, PLANET_TROPHIES, SPECIMENS)) {
       gradient('linearGradient', 'rim-' + id, { x1: 0, y1: 0, x2: 1, y2: 1 }, [[0, hi], [0.45, mid], [1, deep]]);
       gradient('radialGradient', 'face-' + id, { cx: 0.35, cy: 0.3, r: 0.85 }, [[0, hi], [0.5, mid], [1, lo]]);
     }
@@ -4983,6 +5051,7 @@
       clipPath('clip-' + id, primeText(String(prime)));
       clipPath('clip-' + id + '-fa', primeText(I18N.STRINGS.fa.digits(prime)));
     }
+    for (const { id } of CUPS) clipPath('clip-' + id, CUP_SHAPE);
     for (const { id } of SOUVENIRS) clipPath('clip-' + id, SOUVENIR_ART[id].shape);
     for (const { id } of GLASSWARE) {
       clipPath('clip-' + id, GLASS_ART[id].shape);
@@ -5034,6 +5103,7 @@
   const primeText = (digits, attrs = '') => '<text x="16" y="29" font-size="' + (digits.length > 1 ? 17 : 22) +
     '" font-family="Grandstander, Vazirmatn, sans-serif" font-weight="800" text-anchor="middle" letter-spacing="-0.6" direction="ltr"' + attrs + '>' + digits + '</text>';
   function trophyIcon(name) {
+    if (CUPS.some((c) => c.id === name)) return cupIcon(name);
     const { prime, colors: [hi, , , deep] } = rewardOf('times', name);
     const digits = num(prime);
     const two = digits.length > 1;
@@ -5042,6 +5112,37 @@
       primeText(digits, ' fill="' + deep + '" stroke="' + deep + '" stroke-width="2.2" stroke-linejoin="round"') +
       primeText(digits, ' fill="url(#face-' + name + ')" stroke="' + hi + '" stroke-width="0.35"') +
       glint('clip-' + name + (T().digits ? '-fa' : '')) +
+      '</svg>';
+  }
+
+  // MnożenieMax: a trophy cup with its test score on it, in its material.
+  const CUP_BOWL = 'M8 4.2h16v4.6c0 5.6-3.4 9.6-8 9.8-4.6-.2-8-4.2-8-9.8z';
+  const CUP_STEM = 'M14.5 18.4h3l.7 4.2h-4.4z';
+  const CUP_KNOB = 'M12.6 22.4h6.8a.9.9 0 0 1 0 1.8h-6.8a.9.9 0 0 1 0-1.8z';
+  const CUP_FOOT = 'M10.6 24.4h10.8l1.4 3.6H9.2z';
+  const CUP_HANDLES = 'M8.2 6.4C4.6 5.6 2.6 7.4 3 10.2c.4 2.6 2.8 4.2 5.8 4.6M23.8 6.4c3.6-.8 5.6 1 5.2 3.8-.4 2.6-2.8 4.2-5.8 4.6';
+  const CUP_SHAPE = '<path d="' + CUP_BOWL + CUP_STEM + CUP_KNOB + CUP_FOOT + '"/>';
+  // A score as the language writes it: 85%, 85 % or ۸۵٪.
+  const percent = (score) => new Intl.NumberFormat(lang(), { style: 'percent' }).format(score / 100);
+  function cupIcon(id) {
+    const { score, colors: [, , lo, deep] } = rewardOf('times', id);
+    const face = 'url(#face-' + id + ')';
+    const rim = 'url(#rim-' + id + ')';
+    const metal = 'stroke="' + deep + '" stroke-width="0.5" stroke-linejoin="round"';
+    const text = percent(score);
+    return '<svg class="trophy-icon shiny" viewBox="0 0 32 32" aria-hidden="true">' +
+      '<path d="' + CUP_HANDLES + '" fill="none" stroke="' + deep + '" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="' + CUP_HANDLES + '" fill="none" stroke="' + rim + '" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="' + CUP_FOOT + '" fill="' + face + '" ' + metal + '/>' +
+      '<rect x="12.4" y="25.5" width="7.2" height="1.4" rx="0.3" fill="' + deep + '" fill-opacity="0.35"/>' +
+      '<path d="' + CUP_STEM + '" fill="' + rim + '" ' + metal + '/>' +
+      '<path d="' + CUP_KNOB + '" fill="' + face + '" ' + metal + '/>' +
+      '<path d="' + CUP_BOWL + '" fill="' + face + '" ' + metal + '/>' +
+      '<ellipse cx="16" cy="4.3" rx="8" ry="1.1" fill="' + lo + '" ' + metal + '/>' +
+      '<text x="16" y="13.2" font-size="' + (text.length > 3 ? 4.6 : 5.8) + '" font-family="Grandstander, Vazirmatn, sans-serif" font-weight="800" text-anchor="middle" direction="ltr" fill="' + deep + '">' + esc(text) + '</text>' +
+      '<g clip-path="url(#clip-' + id + ')"><rect class="glitter" width="32" height="32" fill="url(#glitter-a)"/><rect class="glitter b" width="32" height="32" fill="url(#glitter-b)"/></g>' +
+      glint('clip-' + id) +
+      [[26.4, 3.2, 1.4], [5, 19.8, 1.2], [27.2, 20.6, 1.1]].map(([x, y, size], i) => sparkle(x, y, size, i)).join('') +
       '</svg>';
   }
 
@@ -6562,13 +6663,18 @@
       (place ? '<span class="place">' + esc(place) + '</span>' : '') +
       '<span>' + esc(gift ? t.giftReceived : t.trophyFor(price)) + '</span>';
     document.body.appendChild(banner);
-    setTimeout(() => banner.remove(), CELEBRATION_MS);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // A keychain gets confetti, a souvenir fireworks, glassware an
-      // exploding elixir, a literary prize a rain of letters, a city symbol
-      // thought bubbles, a map a globe whose pins fly out, a planet trophy a
-      // rocket, a specimen butterflies.
-      if (isTimes()) confetti(CELEBRATION_MS);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A trophy cup's message stays until the plane's net takes it.
+    const cup = isTimes() && reward(id).cup && !still;
+    if (cup) banner.classList.add('stays');
+    setTimeout(() => banner.remove(), cup ? PAPERS_MAX_MS : CELEBRATION_MS);
+    if (!still) {
+      // A keychain gets confetti, a trophy cup test papers and a plane, a
+      // souvenir fireworks, glassware an exploding elixir, a literary prize
+      // a rain of letters, a city symbol thought bubbles, a map a globe
+      // whose pins fly out, a planet trophy a rocket, a specimen butterflies.
+      if (cup) paperPlane(id, banner);
+      else if (isTimes()) confetti(CELEBRATION_MS);
       else if (app.id === 'capitals') fireworks(CELEBRATION_MS, fireworksSound());
       else if (app.id === 'chemistry') elixirBurst(CELEBRATION_MS);
       else if (app.id === 'literature') letterRain(RAIN_MAX_MS);
@@ -6577,6 +6683,257 @@
       else if (app.id === 'biology') butterflyLift(banner);
       else speechBubbles(CELEBRATION_MS);
     }
+  }
+
+  // MnożenieMax: a trophy cup brings test papers. They flutter down from the
+  // top, each with the score of the cup written in red at the bottom, and
+  // settle at the bottom of the screen. Then a plane flies by towing a
+  // banner with the cup on it; a net shoots out of it, scoops up the papers
+  // and the message, and is dragged off the screen with them.
+  const PAPERS_MAX_MS = 16000;
+  const PLANE_SVG = '<svg viewBox="0 0 100 50" aria-hidden="true">' +
+    '<path d="M6 10h9l9 15H8z" fill="#c1121f" stroke="#6e0a12" stroke-width="1" stroke-linejoin="round"/>' +
+    '<path d="M46 22l12-11h7l-7 12z" fill="#9e0f1a" stroke="#6e0a12" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<path d="M5 25c0-3 3-5 8-5h62c8 0 15 2 19 5-4 4-11 6-19 6H13c-5 0-8-2-8-6z" fill="#e63946" stroke="#6e0a12" stroke-width="1"/>' +
+    '<path d="M11 27h79" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="38" cy="23.6" r="1.7" fill="#d6ecff" stroke="#6e0a12" stroke-width="0.5"/><circle cx="46" cy="23.6" r="1.7" fill="#d6ecff" stroke="#6e0a12" stroke-width="0.5"/><circle cx="54" cy="23.6" r="1.7" fill="#d6ecff" stroke="#6e0a12" stroke-width="0.5"/>' +
+    '<path d="M70 20.4c4.4 0 9 1.2 12.4 4.2H70z" fill="#bfe3ff" stroke="#6e0a12" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<path d="M6 26h14l-3 5H8z" fill="#c1121f" stroke="#6e0a12" stroke-width="0.8" stroke-linejoin="round"/>' +
+    '<path d="M42 28h18l-10 16h-8z" fill="#c1121f" stroke="#6e0a12" stroke-width="1" stroke-linejoin="round"/>' +
+    '<circle cx="94" cy="25.5" r="2.4" fill="#5b6680"/>' +
+    '<ellipse class="prop" cx="96.2" cy="25.5" rx="1.3" ry="11" fill="#5b6680" fill-opacity="0.55"/>' +
+    '</svg>';
+  function paperPlane(id, banner) {
+    const W = innerWidth;
+    const H = innerHeight;
+    const size = Math.max(0.7, Math.min(1.3, Math.min(W, H) / 650));
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const clamp01 = (x) => Math.max(0, Math.min(1, x));
+    const ease = (k) => k * k * (3 - 2 * k);
+    const score = percent(reward(id).score);
+    const { colors } = reward(id);
+
+    const layer = document.createElement('div');
+    layer.className = 'paper-show';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti net';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * ratio);
+    canvas.height = Math.round(H * ratio);
+
+    // The papers: lines of sums, and the score in red at the bottom.
+    const pw = Math.round(Math.max(54, Math.min(96, Math.min(W, H) * 0.12)));
+    const ph = Math.round(pw * 1.32);
+    const count = Math.round(Math.max(14, Math.min(30, (W * H) / 32000)));
+    const papers = Array.from({ length: count }, (_, i) => {
+      const el = document.createElement('div');
+      el.className = 'test-paper';
+      el.style.width = pw + 'px';
+      el.style.height = ph + 'px';
+      el.style.fontSize = Math.round(pw * 0.2) + 'px';
+      el.innerHTML = Array.from({ length: 5 }, () => '<i style="width: ' + Math.round(rand(45, 85)) + '%"></i>').join('') + '<b>' + esc(score) + '</b>';
+      layer.appendChild(el);
+      const x1 = rand(0, W - pw);
+      return {
+        el,
+        start: rand(0, 1.6) + i * 0.02,
+        fall: rand(2.1, 2.9),
+        x1,
+        y1: H - ph - rand(0, ph * 0.35),
+        drift: rand(-0.12, 0.12) * W,
+        sway: rand(18, 42) * size,
+        hz: rand(0.55, 0.95),
+        phase: rand(0, Math.PI * 2),
+        rest: rand(-24, 24),
+        tilt: rand(18, 30),
+        off: [rand(-0.5, 0.5), rand(-0.45, 0.45)],
+        delay: rand(0, 0.25),
+      };
+    });
+    // Where a paper is while it falls: [x, y, degrees, width scale], or null before.
+    const falling = (p, t) => {
+      const u = (t - p.start) / p.fall;
+      if (u <= 0) return null;
+      if (u >= 1) return [p.x1, p.y1, p.rest, 1];
+      const y0 = -ph * 1.3;
+      const calm = 1 - u ** 6;
+      const wave = 2 * Math.PI * p.hz * t + p.phase;
+      return [
+        p.x1 - p.drift * (1 - u) + p.sway * Math.sin(wave) * calm,
+        y0 + (p.y1 - y0) * (1 - (1 - u) ** 1.4),
+        p.rest * u ** 4 + p.tilt * Math.cos(wave) * calm,
+        1 - 0.3 * (0.5 + 0.5 * Math.cos(wave * 1.7)) * calm,
+      ];
+    };
+
+    // The plane, the banner it tows, and the net.
+    const landed = Math.max(...papers.map((p) => p.start + p.fall));
+    const tPlane = landed + 0.35;
+    const planeW = Math.round(Math.max(96, Math.min(190, W * 0.17)));
+    const planeH = planeW / 2;
+    const flagW = Math.round(planeW * 0.95);
+    const flagH = Math.round(flagW * 0.62);
+    const rope = 26 * size;
+    const altitude = Math.max(planeH * 0.7, Math.min(H * 0.1, 110));
+    const speed = (W + planeW + rope + flagW) / 4.6;
+    const plane = document.createElement('div');
+    plane.className = 'plane';
+    plane.style.width = planeW + 'px';
+    plane.style.height = planeH + 'px';
+    plane.innerHTML = PLANE_SVG;
+    const flag = document.createElement('div');
+    flag.className = 'plane-flag';
+    flag.style.width = flagW + 'px';
+    flag.style.height = flagH + 'px';
+    flag.style.setProperty('--metal', colors[1]);
+    flag.innerHTML = '<div class="plane-cloth">' + rewardIcon(id) + '</div>';
+    layer.append(flag, plane);
+    const planeAt = (t) => [-planeW + (t - tPlane) * speed, altitude + 4 * size * Math.sin(2 * Math.PI * 0.6 * t)];
+    // The tail, where the banner is towed, and the belly, where the net hangs.
+    const tail = ([x, y]) => [x + planeW * 0.05, y];
+    const belly = ([x, y]) => [x + planeW * 0.52, y + planeH * 0.12];
+
+    const R = Math.max(46, Math.min(110, Math.min(W, H) * 0.13));
+    const pile = [W / 2, H - ph * 0.75];
+    const tNet = tPlane + (0.3 * W + planeW / 2) / speed; // the plane is a third of the way across
+    const OUT = 0.55;
+    const tCatch = tNet + OUT;
+    const tDrag = tCatch + 0.35;
+    const trail = (t) => {
+      const b = belly(planeAt(t));
+      return [b[0] - planeW * 0.7, b[1] + Math.min(H * 0.32, 230)];
+    };
+    // The middle of the net, its size and how open it is (1 while flying out).
+    const netAt = (t) => {
+      if (t < tCatch) {
+        const k = ease(clamp01((t - tNet) / OUT));
+        const b = belly(planeAt(t));
+        return [b[0] + (pile[0] - b[0]) * k, b[1] + (pile[1] - b[1]) * k, R * (0.3 + 0.95 * k), 1];
+      }
+      if (t < tDrag) return [pile[0], pile[1], R * (1.25 - 0.25 * ((t - tCatch) / (tDrag - tCatch))), 1 - (t - tCatch) / (tDrag - tCatch)];
+      const k = ease(clamp01((t - tDrag) / 1.1));
+      const to = trail(t);
+      return [pile[0] + (to[0] - pile[0]) * k, pile[1] + (to[1] - pile[1]) * k, R, 0];
+    };
+
+    // The message joins the papers in the net. Its middle is read when the net catches it.
+    let bannerFrom = null;
+    const caught = (p, t, from) => {
+      const k = ease(clamp01((t - tCatch - p.delay) / 0.55));
+      const [nx, ny] = netAt(t);
+      return [from[0] + (nx + p.off[0] * R - from[0]) * k, from[1] + (ny + p.off[1] * R - from[1]) * k, k];
+    };
+    const bannerItem = { delay: 0.05, off: [0, -0.05] };
+
+    const drawNet = (x, y, r, open) => {
+      ctx.save();
+      const rx = r * (1 + 0.2 * open);
+      const ry = r * (0.85 - 0.45 * open);
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(120, 90, 50, 0.08)';
+      ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = '#6b4f2a';
+      ctx.lineWidth = 1.4 * size;
+      ctx.beginPath();
+      const step = r / 3.2;
+      for (let k = -2 * rx; k <= 2 * rx; k += step) {
+        ctx.moveTo(x + k - rx, y - rx);
+        ctx.lineTo(x + k + rx, y + rx);
+        ctx.moveTo(x + k + rx, y - rx);
+        ctx.lineTo(x + k - rx, y + rx);
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = '#4a3518';
+      ctx.lineWidth = 2.6 * size;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+    const line = (a, b, width, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    };
+
+    const start = performance.now();
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      layer.remove();
+      canvas.remove();
+      banner.remove();
+    };
+    setTimeout(finish, PAPERS_MAX_MS);
+    const frame = (now) => {
+      if (finished) return;
+      try {
+        const t = Math.max(0, now - start) / 1000;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        for (const p of papers) {
+          const f = falling(p, t);
+          if (!f) {
+            p.el.style.visibility = 'hidden';
+            continue;
+          }
+          p.el.style.visibility = 'visible';
+          let [x, y, deg, sx] = f;
+          let shrink = 1;
+          if (t > tCatch) {
+            const [cx, cy, k] = caught(p, t, [p.x1 + pw / 2, p.y1 + ph / 2]);
+            x = cx - pw / 2;
+            y = cy - ph / 2;
+            shrink = 1 - 0.55 * k;
+          }
+          p.el.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) rotate(' + deg.toFixed(1) + 'deg) scale(' + (sx * shrink).toFixed(3) + ', ' + shrink.toFixed(3) + ')';
+        }
+        if (t > tCatch) {
+          if (!bannerFrom) {
+            const b = banner.getBoundingClientRect();
+            bannerFrom = [b.left + b.width / 2, b.top + b.height / 2];
+            banner.style.animation = 'none';
+            banner.style.opacity = '1';
+          }
+          const [cx, cy, k] = caught(bannerItem, t, bannerFrom);
+          banner.style.transform = 'translateX(-50%) translate(' + (cx - bannerFrom[0]).toFixed(1) + 'px, ' + (cy - bannerFrom[1]).toFixed(1) + 'px) scale(' + (1 - 0.65 * k).toFixed(3) + ') rotate(' + (-8 * k).toFixed(1) + 'deg)';
+        }
+        if (t >= tPlane) {
+          const at = planeAt(t);
+          plane.style.transform = 'translate(' + at[0].toFixed(1) + 'px, ' + (at[1] - planeH / 2).toFixed(1) + 'px)';
+          const tl = tail(at);
+          const fx = tl[0] - rope - flagW;
+          const fy = tl[1] + 2 * size - flagH / 2;
+          flag.style.transform = 'translate(' + fx.toFixed(1) + 'px, ' + fy.toFixed(1) + 'px)';
+          plane.style.visibility = 'visible';
+          flag.style.visibility = 'visible';
+          line(tl, [fx + flagW, fy + flagH * 0.15], 1.2 * size, '#5b6680');
+          line(tl, [fx + flagW, fy + flagH * 0.85], 1.2 * size, '#5b6680');
+          if (t >= tNet) {
+            const [nx, ny, r, open] = netAt(t);
+            line(belly(at), [nx, ny - r * (0.85 - 0.45 * open)], 1.6 * size, '#4a3518');
+            drawNet(nx, ny, r, open);
+            if (t > tDrag + 1.2 && nx - R * 1.3 > W && at[0] > W) return finish();
+          }
+        }
+      } catch (e) {
+        finish();
+        return;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   // ChemiaMax: an elixir explodes for new glassware. A bottle of glowing
@@ -8532,10 +8889,12 @@
       const { id } = reward(tr.metal);
       owned[id] = (owned[id] || 0) + 1;
     }
-    $('shop-grid').innerHTML = app.rewards.map(({ id, price }) => {
+    $('shop-grid').innerHTML = app.rewards.map(({ id, price, cup }, i) => {
       const short = price - have;
       const place = rewardPlace(id);
-      return '<div class="shop-item' + (short > 0 ? ' too-dear' : '') + '">' + rewardIcon(id) +
+      // MnożenieMax: the trophy cups come under a heading of their own.
+      const head = cup && !app.rewards[i - 1].cup ? '<h3 class="shop-group">' + esc(t.cupShelf) + '</h3>' : '';
+      return head + '<div class="shop-item' + (short > 0 ? ' too-dear' : '') + '">' + rewardIcon(id) +
         (owned[id] ? '<span class="owned" role="img" title="' + esc(t.owned(owned[id])) + '" aria-label="' + esc(t.owned(owned[id])) + '">×' + esc(num(owned[id])) + '</span>' : '') +
         '<span class="name">' + esc(t.trophyName(id)) + '</span>' +
         (place ? '<span class="place">' + esc(place) + '</span>' : '') +
@@ -8958,7 +9317,7 @@
     openPanel('showcase');
     const art = $('showcase-art');
     art.style.setProperty('--metal', colors[1]);
-    art.classList.toggle('swing', appId === 'times' || appId === 'capitals'); // the keychains
+    art.classList.toggle('swing', (appId === 'times' && !rewardOf(appId, id).cup) || appId === 'capitals'); // the keychains
     art.classList.remove('given');
     art.innerHTML = rewardIcon(id, appId);
     $('showcase-name').textContent = t.trophyName(id);

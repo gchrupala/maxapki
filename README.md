@@ -98,6 +98,17 @@ Coins are spent in the shop ("Sklep" in the header) on rewards of the child's ch
 | Obsidian 41 | 400 |
 | Opal 43 | 450 |
 
+For the two-digit sums (see [Two-digit numbers](#two-digit-numbers)) the shop also sells trophy cups, each with a test score on it, under their own heading:
+
+| Trophy | Coins |
+| --- | --- |
+| Bronze 85% | 150 |
+| Silver 90% | 250 |
+| Gold 95% | 400 |
+| Diamond 100% | 600 |
+
+Their prices add up to about what the 72 two-digit cards pay. Buying one starts a show of its own, about 10 seconds long: test papers flutter down from the top, each with the score of the cup written in red at the bottom, and settle at the bottom of the screen; then a plane flies by towing a banner with the cup, and a net shoots out of it, scoops up the papers and the message, and is dragged off the screen with them. With reduced motion switched on, only the cup is shown. The cups are in `CUPS` in `index.html`, the show in `paperPlane`.
+
 The keychains from 23 to 43 were added in November 2026 and cost less than the sapphire 19. By the time a child can buy the sapphire, nearly every fact has paid its coins, so mostly the daily bonus of 10 coins is left to buy them with. At the prices of the first eight they would come about 100 days apart.
 
 Until October 2026 these were trophies in the same materials. A trophy bought then now shows as the keychain of its material.
