@@ -3527,10 +3527,20 @@
 
     // Check the answer once it has as many digits as the right one, or after
     // a pause for a shorter answer. A step being put right is checked as it
-    // is typed.
+    // is typed. In the first step the answer of the sum itself may be typed
+    // instead: it leaves the steps (the first step is never the start of the
+    // answer, so the two are told apart).
     pauseTimers();
     const want = String(expected());
-    if (typed.length >= want.length || (sum.fixing && !want.startsWith(typed))) submitTyped();
+    const whole = String(sum.a * sum.b);
+    const canSkip = !!sum.steps && sum.box === 0 && !sum.fixing;
+    if (canSkip && typed === whole) {
+      sum.steps = null;
+      sum.direct = true;
+      return submit(Number(whole));
+    }
+    const toWhole = canSkip && whole.startsWith(typed) && typed.length < whole.length;
+    if (!toWhole && (typed.length >= want.length || (sum.fixing && !want.startsWith(typed)))) submitTyped();
     else if (typed && !sum.fixing) idleTimer = setTimeout(submitTyped, IDLE_SUBMIT_MS);
     else if (!typed) armGiveUp(); // everything deleted: the time limit starts again
   }
