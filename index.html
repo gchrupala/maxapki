@@ -733,10 +733,13 @@
     min-height: 1.2em;
     padding-inline: 0.15em;
     text-align: center;
-    border-bottom: 0.07em solid var(--ink-soft);
+    border: 0.07em solid var(--key-edge);
+    border-radius: 0.15em;
+    background: var(--card);
   }
-  .steps .box.is-done { color: var(--ink-soft); }
-  .steps .box.is-active { border: 0.07em solid var(--pen); border-radius: 0.15em; background: var(--card); }
+  .steps .box[data-box] { cursor: pointer; }
+  .steps .box.is-done { color: var(--ink-soft); border-color: transparent; border-bottom-color: var(--ink-soft); border-radius: 0; background: none; }
+  .steps .box.is-active { border-color: var(--pen); box-shadow: 0 0 0 0.03em var(--pen); }
   .steps .box.is-active:empty::after {
     content: "";
     position: absolute;
@@ -751,7 +754,6 @@
   .card.is-right .steps .box { color: var(--good); border-color: var(--good); }
   .card.is-wrong .steps .box.is-done { color: var(--ink); }
   .split-btn { align-self: center; }
-  .slot.leaves-steps { cursor: pointer; }
 
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes shake {
@@ -1422,11 +1424,10 @@
         </div>
         <div class="card-body" id="card-body">
           <div class="question" data-app="times" aria-live="polite">
-            <span id="qa">2</span><span class="op" data-t="op">×</span><span id="qb">3</span><span class="op">=</span><span class="slot empty" id="slot"></span>
+            <span id="qa">2</span><span class="op" data-t="op">×</span><span id="qb">3</span><span class="op" id="qeq">=</span><span class="slot empty" id="slot"></span>
           </div>
           <div class="steps" id="steps" data-app="times" hidden></div>
           <button type="button" class="ghost-btn split-btn" id="split" data-app="times" data-t="split" hidden>Split</button>
-          <button type="button" class="ghost-btn split-btn" id="direct" data-app="times" data-t="direct" hidden>Just the answer</button>
           <div class="place" data-app="capitals" aria-live="polite">
             <span class="flag" id="flag" aria-hidden="true"></span>
             <span class="country" id="country"></span>
@@ -3081,11 +3082,11 @@
   let typed = ''; // MnożenieMax: the digits typed
   // MnożenieMax: the sum on the card, { a, b }. A two-digit card also has
   // two ({ a, t } of the card) and, while it is asked in steps, steps
-  // (TWO_DIGIT.steps), box (the step being answered), got (the values of the
-  // steps answered), missed (steps answered wrong first), fixing (the step
-  // was wrong: its right value shows in grey, to be typed), split (the
-  // child asked for the steps) and direct (the child left the steps to give
-  // the answer straight away).
+  // (TWO_DIGIT.steps: three boxes, the last one the answer), box (the box
+  // being filled), vals (the values of the boxes filled right, else null),
+  // missed (steps answered wrong first), fixing (the step was wrong: its
+  // right value shows in grey, to be typed) and split (the child asked for
+  // the steps).
   let sum = null;
   const lastDrawn = {}; // MnożenieMax: the second number shown last of each two-digit card
   let options = []; // the apps with four answers: the cards whose answers are the choices
@@ -3279,7 +3280,7 @@
     if (!two) return { a: c.a, b: c.b };
     const b = again && again.sum ? again.sum.b : TWO_DIGIT.draw(two.t, lastDrawn[c.id]);
     lastDrawn[c.id] = b;
-    return { a: two.a, b, two, steps: c.type === 'review' ? null : TWO_DIGIT.steps(two.a, b), box: 0, got: [], missed: 0, fixing: false, split: false };
+    return { a: two.a, b, two, steps: c.type === 'review' ? null : TWO_DIGIT.steps(two.a, b), box: 0, vals: [null, null, null], missed: 0, fixing: false, split: false };
   }
 
   // MnożenieMax: what the digits typed should come to: the step being
@@ -3293,9 +3294,11 @@
     return esc((first && sum.box === 0 ? t.newOne + ' ' : '') + t.stepsHint);
   }
 
-  // MnożenieMax: the digits typed into the step being answered. A wrong
+  // MnożenieMax: the digits typed into the box being filled, checked as soon
+  // as it has as many digits as its value. Any box can be filled first: the
+  // last one is the answer of the sum, whatever the others hold. A wrong
   // step shows its right value, which the child types to go on; the card
-  // then counts as not known (Again). The last step is the answer.
+  // then counts as not known (Again).
   function answerStep() {
     const want = String(expected());
     if (sum.box === sum.steps.length - 1) return submit(Number(typed));
@@ -3313,8 +3316,31 @@
       if (!typed) armGiveUp();
       return;
     }
-    sum.got.push(Number(want));
-    sum.box += 1;
+    sum.vals[sum.box] = Number(want);
+    sum.fixing = false;
+    typed = '';
+    sum.box = nextBox();
+    renderCard();
+    armGiveUp();
+  }
+
+  // MnożenieMax: the next empty box after the one filled, else the first
+  // empty one. The last box stays empty until the card is answered.
+  function nextBox() {
+    const n = sum.steps.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (sum.box + k) % n;
+      if (sum.vals[i] === null) return i;
+    }
+    return n - 1;
+  }
+
+  // MnożenieMax: a tap on an empty box chooses it. A box left while being
+  // put right stays empty (its wrong answer still counts).
+  function chooseBox(i) {
+    if (mode !== 'ask' || !sum || !sum.steps || sum.vals[i] !== null || i === sum.box) return;
+    pauseTimers();
+    sum.box = i;
     sum.fixing = false;
     typed = '';
     renderCard();
@@ -3340,6 +3366,8 @@
     let grade;
     let logged = value;
     let helped = false; // MnożenieMax: a two-digit sum right after a step answered wrong
+    // MnożenieMax: a step of a two-digit sum was filled in (not only the answer).
+    const stepsUsed = !!(sum && sum.steps && (sum.missed > 0 || sum.vals.some((v) => v !== null)));
     if (isMaps()) {
       // MapkiMax: the distance from the pin to the place gives the rating,
       // even on the first showing, since a pin close to a place is no guess.
@@ -3361,10 +3389,11 @@
     } else {
       right = !timedOut && value === (isTimes() ? sum.a * sum.b : c.id);
       if (sum && sum.two) {
-        // A two-digit sum: its own times; at best Good in steps, Hard after
-        // Split, and Again after a step answered wrong.
+        // A two-digit sum: its own times; at best Good with steps filled in,
+        // Hard after Split, and Again after a step answered wrong. The
+        // answer put straight into the last box is rated by its time.
         const times = { ...cfg(), fastSeconds: TWO_DIGIT.FAST_SECONDS, slowSeconds: TWO_DIGIT.SLOW_SECONDS };
-        grade = TWO_DIGIT.rate(SRS.autoGrade(right, ms / 1000, c.type, times), { steps: !!sum.steps, split: sum.split, missed: sum.missed > 0 });
+        grade = TWO_DIGIT.rate(SRS.autoGrade(right, ms / 1000, c.type, times), { steps: stepsUsed, split: sum.split, missed: sum.missed > 0 });
         helped = right && sum.missed > 0;
         if (helped) right = false;
       } else {
@@ -3380,7 +3409,7 @@
     state.cards[c.id] = updated;
     const entry = [now(), c.id, grade, STATE_CODES[c.type], Math.round(ms), logged];
     // A two-digit card: the second number of the sum, and how it was asked.
-    if (sum && sum.two) entry.push(sum.b, sum.split ? 'split' : sum.steps ? 'steps' : sum.direct ? 'direct' : '');
+    if (sum && sum.two) entry.push(sum.b, sum.split ? 'split' : stepsUsed ? 'steps' : sum.steps ? 'direct' : '');
     state.log.push(entry);
 
     const d = daily();
@@ -3525,22 +3554,12 @@
     renderCard();
     if (mode !== 'ask') return;
 
-    // Check the answer once it has as many digits as the right one, or after
-    // a pause for a shorter answer. A step being put right is checked as it
-    // is typed. In the first step the answer of the sum itself may be typed
-    // instead: it leaves the steps (the first step is never the start of the
-    // answer, so the two are told apart).
+    // Check the answer (or the box of a step) once it has as many digits as
+    // the right one, or after a pause for a shorter answer. A step being put
+    // right is checked as it is typed.
     pauseTimers();
     const want = String(expected());
-    const whole = String(sum.a * sum.b);
-    const canSkip = !!sum.steps && sum.box === 0 && !sum.fixing;
-    if (canSkip && typed === whole) {
-      sum.steps = null;
-      sum.direct = true;
-      return submit(Number(whole));
-    }
-    const toWhole = canSkip && whole.startsWith(typed) && typed.length < whole.length;
-    if (!toWhole && (typed.length >= want.length || (sum.fixing && !want.startsWith(typed)))) submitTyped();
+    if (typed.length >= want.length || (sum.fixing && !want.startsWith(typed))) submitTyped();
     else if (typed && !sum.fixing) idleTimer = setTimeout(submitTyped, IDLE_SUBMIT_MS);
     else if (!typed) armGiveUp(); // everything deleted: the time limit starts again
   }
@@ -3896,10 +3915,11 @@
       $('qb').textContent = num(sum.b);
       const slot = $('slot');
       slot.textContent = '';
-      // In steps, the digits go into the step being answered; a tap on the
-      // answer line leaves them.
+      // In steps, the digits go into the box being filled, and the answer
+      // line shows only the sum until it is answered.
       const inSteps = !!sum.steps;
-      slot.classList.toggle('leaves-steps', mode === 'ask' && inSteps);
+      slot.hidden = mode === 'ask' && inSteps;
+      $('qeq').hidden = slot.hidden;
       if (mode === 'wrong') {
         const answer = String(sum.a * sum.b);
         slot.append(num(typed));
@@ -3915,7 +3935,6 @@
       slot.classList.toggle('empty', mode === 'ask' && typed === '' && !inSteps);
       renderSteps();
       $('split').hidden = !(mode === 'ask' && sum.two && !inSteps);
-      $('direct').hidden = !(mode === 'ask' && inSteps && sum.box < sum.steps.length - 1);
       el.classList.toggle('has-steps', inSteps);
     } else if (isMaps()) {
       const place = BY_PLACE[c.id];
@@ -4001,8 +4020,9 @@
   }
 
   // MnożenieMax: the steps of a two-digit sum, such as 7 × 70 = 490,
-  // 7 × 8 = 56, 490 + 56 = 546. While it is being answered the step to
-  // answer is outlined; once answered, all are filled in.
+  // 7 × 8 = 56, 490 + 56 = 546. While it is being answered every empty box
+  // can be tapped, and the one being filled is outlined; once answered, all
+  // are filled in.
   function renderSteps() {
     const box = $('steps');
     box.hidden = !sum.steps;
@@ -4011,10 +4031,11 @@
       return;
     }
     const answered = mode !== 'ask';
+    const part = (i, v) => (answered || sum.vals[i] !== null ? num(v) : '…');
     box.innerHTML = sum.steps.map((step, i) => {
-      const known = answered || i < sum.box;
+      const known = answered || sum.vals[i] !== null;
       const left = step.op === '+'
-        ? (answered || sum.box >= 2 ? num(step.x) + ' + ' + num(step.y) : '… + …')
+        ? part(0, step.x) + ' + ' + part(1, step.y)
         : num(step.x) + ' ' + T().op + ' ' + num(step.y);
       let cls = 'box';
       let value = '';
@@ -4026,7 +4047,8 @@
         value = esc(num(typed));
         if (sum.fixing) value += '<span class="ghost">' + esc(num(String(step.value).slice(typed.length))) + '</span>';
       }
-      return '<span class="step-left">' + esc(left) + '</span><span class="op">=</span><span class="' + cls + '">' + value + '</span>';
+      const tap = known ? '' : ' data-box="' + i + '"';
+      return '<span class="step-left">' + esc(left) + '</span><span class="op">=</span><span class="' + cls + '"' + tap + '>' + value + '</span>';
     }).join('');
   }
 
@@ -10123,30 +10145,11 @@
     renderCard();
     armGiveUp();
   });
-  // MnożenieMax: "Just the answer" leaves the steps, and the sum is asked
-  // straight; so does a tap on the answer line. A step answered wrong
-  // before still makes the card Again.
-  function leaveSteps() {
-    if (mode !== 'ask' || !sum || !sum.steps || sum.box >= sum.steps.length - 1) return;
-    pauseTimers();
-    sum.steps = null;
-    sum.box = 0;
-    sum.got = [];
-    sum.fixing = false;
-    sum.direct = true;
-    typed = '';
-    feedback = () => esc(T().typeAnswer);
-    renderCard();
-    armGiveUp();
-  }
-  $('direct').addEventListener('click', (e) => {
+  $('steps').addEventListener('click', (e) => {
+    const box = e.target.closest('[data-box]');
+    if (!box) return;
     e.stopPropagation();
-    leaveSteps();
-  });
-  $('slot').addEventListener('click', (e) => {
-    if (mode !== 'ask' || !sum || !sum.steps) return;
-    e.stopPropagation();
-    leaveSteps();
+    chooseBox(Number(box.dataset.box));
   });
   $('hold').addEventListener('click', (e) => {
     e.stopPropagation();
