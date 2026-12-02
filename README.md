@@ -1,6 +1,6 @@
 # MaxApki: MnożenieMax, StoliceMax, ChemiaMax, LiteraturaMax, JęzykiMax, MapkiMax, AstronomiaMax and BiologiaMax
 
-A prototype browser app that teaches the multiplication tables with flash cards. The cards are scheduled with FSRS, the algorithm Anki offers alongside its older SM-2.
+A prototype browser app that teaches the multiplication tables with flash cards, and then sums such as 7 × 78, with a timed test like the sheets from school. The cards are scheduled with FSRS, the algorithm Anki offers alongside its older SM-2.
 
 The same page also holds seven sister apps with the same options: [StoliceMax](#stolicemax), which teaches the capitals of countries, [ChemiaMax](#chemiamax), which teaches the formulas of elements and common chemical compounds, [LiteraturaMax](#literaturamax), which teaches who wrote well-known books, [JęzykiMax](#językimax), which teaches French, Spanish, Dutch, Italian and Polish, [MapkiMax](#mapkimax), which teaches where cities, mountains, lakes, rivers, seas, islands and deserts are on the map, [AstronomiaMax](#astronomiamax), which teaches facts about the Solar System, stars and spaceflight, and [BiologiaMax](#biologiamax), which teaches facts about animals, plants, the human body and evolution. The eight apps form a family, MaxApki, installed as one app at one address. Tapping the app name at the top of the screen opens a menu with all eight.
 
@@ -110,6 +110,31 @@ Buying takes two taps (buy, then confirm), so a mis-tap does not spend coins. A 
 - Cards that are due in their learning steps come first. Otherwise the next card is drawn at random from today's reviews and new cards.
 - The card just answered and its twin (7 × 3 after 3 × 7) are not shown next unless nothing else is left.
 
+### Two-digit numbers
+
+Besides the facts, MnożenieMax practises sums of a one-digit and a two-digit number, such as 7 × 78, as on the sheets from school made with [Sommenmaker.nl](https://www.sommenmaker.nl/) (see [the design](docs/two-digit-times.md)). They are practised with one method: split the two-digit number into tens and ones, multiply each, add (7 × 78 = 7 × 70 + 7 × 8 = 490 + 56 = 546).
+
+- **Cards.** A card is a family of sums: a multiplier from 2 to 9 with a tens digit, such as 7 × 7_ (7 × 71 to 7 × 79), 72 cards in all. Each time it comes, the ones digit is drawn at random, never the sum shown last of that card. The cards are in the same queue as the facts, with the same limit of new cards a day, the same coins and the same day bonus.
+- **Waiting for the facts.** A new card of multiplier 7 comes only once the facts 7 × 1 to 7 × 9 are learned (out of their first-day steps). Until then its squares are grey, and hovering one says what it waits for. So a child who is still learning the tables meets 7 × 78 only after 7 × 8.
+- **Steps.** While a card is new or in its learning steps, it shows the steps: 7 × 70 = …, 7 × 8 = …, then … + … = …. The child types into each box in turn. A wrong step shows its right value in grey, which the child types to go on; the card then counts as not known (Again). All steps right is at best Good.
+- **Straight.** Once the card is a review, the sum is asked straight, with a button "Rozłóż" (Split) that shows the steps. After Split the rating is at best Hard. A wrong answer shows the steps worked out, and the child types the answer to go on.
+- **Times.** Easy within 8 seconds, Hard after 20 (the facts: 4 and 10), and at least 30 seconds to start typing when a time limit is set. 8 seconds is the pace the test needs: at school a row of 20 sums gets 2 minutes, about 9 quick ones and 11 two-digit ones.
+- The multipliers are chosen in the settings ("Liczby dwucyfrowe, mnożenie przez"); all are on by default, for everyone. The progress shows a second square: multipliers down, tens across.
+- The review log has `card_id` 10000 + 10 × the multiplier + the tens digit (10077 for 7 × 7_), the sum asked as the fact (`7x78`), and a column `help` with `steps` or `split` when it was answered in steps.
+
+### Test
+
+The button "Sprawdzian" (Test) under the keypad opens a test like the sheet from school: rows of 20 sums in four blocks of 5, the first number 1 to 10 and the second 1 to 100, both at random, so all kinds come (1 × 93, 10 × 79, 7 × 8, 8 × 70, 2 × 69 and 7 × 78).
+
+- "Cały arkusz" (Whole sheet) is 5 rows, "Jeden rząd" (One row) a single one, for every day.
+- Each row has its own time, 2 minutes by default (setting "Czas na rząd w sprawdzianie": 1, 1½, 2 or 3 minutes, or no limit). A line and a clock show the time left. When it is up, the row closes with what has been typed; time left over is not carried on. "Następny rząd" (Next row) starts the next one.
+- An answer goes in once it has as many digits as the right one, on OK, or after 3 seconds, without saying whether it is right. "Pomiń" (Skip) leaves a sum; after the 20th the sums left out come again while the row has time. Tapping a sum moves to it, and Delete with nothing typed takes its answer back. "Koniec rzędu" (End the row) ends it early.
+- The result shows the right answers out of 100 (or 20), each row, a table by kind (right, wrong, blank), the sums to practise (a two-digit one with its steps, 7 × 78 = 490 + 56 = 546) and the last 10 scores of that length as bars.
+- A best score so far pays 10 coins, once a day for each length. Tests do not change the schedule of the cards. The last 100 are kept with the progress (`exams`), so moving progress and the backup carry them.
+- "Drukuj arkusz" (Print a sheet) prints a new sheet in the layout of the school's, with the answers on a second page, for practice on paper.
+
+Closing the test while it is under way leaves it; a tap beside it does not close it.
+
 ### Settings and review log
 
 The settings panel (the gear button, "Ustawienia" in Polish) lets you:
@@ -117,6 +142,7 @@ The settings panel (the gear button, "Ustawienia" in Polish) lets you:
 - choose the language;
 
 - choose the size of the table (10 × 10 or 12 × 12), which tables to practise and which extra numbers to add (13 to 20, and 25);
+- choose the multipliers of the two-digit cards and the time for a row of the test (MnożenieMax only; see [Two-digit numbers](#two-digit-numbers) and [Test](#test));
 - change the number of new facts per day and the target recall;
 - switch the sound of the fireworks on or off (StoliceMax only; on by default);
 - switch silent mode on or off, for all the apps (off by default; see [Silent mode](#silent-mode));
@@ -127,7 +153,7 @@ The settings panel (the gear button, "Ustawienia" in Polish) lets you:
 
 The explanations in the panel (what a setting does, how the cards are scheduled, how coins are earned, how to move progress) are folded. The "i" button next to a setting or a heading shows or hides them.
 
-The log has one row per answer. Its first five columns (`card_id`, `review_time`, `review_rating`, `review_state`, `review_duration`) are the input format of the [FSRS optimizer](https://github.com/open-spaced-repetition/fsrs-optimizer), so the log can be used to fit FSRS parameters to one child once there are enough reviews. Two more columns give the fact and the typed answer.
+The log has one row per answer. Its first five columns (`card_id`, `review_time`, `review_rating`, `review_state`, `review_duration`) are the input format of the [FSRS optimizer](https://github.com/open-spaced-repetition/fsrs-optimizer), so the log can be used to fit FSRS parameters to one child once there are enough reviews. Two more columns give the fact and the typed answer, and a third how a two-digit sum was answered (see [Two-digit numbers](#two-digit-numbers)).
 
 The progress square shows each fact: not started, practising (in the learning steps), learned, or mastered (interval of 21 days or more, which Anki calls "mature").
 
@@ -552,6 +578,8 @@ The repository, the token and the state of the backup are saved on the device un
 
 `tests/srs.test.js` replays review sequences through `srs.js` and compares stability, difficulty and intervals with the values py-fsrs produces (`tests/fsrs_reference.json`). To regenerate that file, run `python tests/make_fsrs_reference.py` with the `fsrs` Python package installed.
 
+`tests/twodigit.test.js` checks `twodigit.js`: the ids of the two-digit cards, the ones digit drawn (all of 1 to 9 come, never the same twice running), the steps of every sum, the cards waiting for their facts, the ratings with steps, Split and a step wrong, the sheet of the test (rows of 20, every kind, a bit more than half two-digit sums) and its score by row and by kind.
+
 `tests/move.test.js` checks `move.js`: a move link made and read back with Polish and Persian letters, links that are not a move, a year of practice that fits in a link and too much that does not, which connection to the backup is kept at the new address, and the text of the move in every language.
 
 `tests/backup.test.js` checks `backup.js` against a stand-in for the GitHub API: repository names, the folder names of people, base64 of Polish and Persian text, the first backup into an empty repository and the backups that replace it, a backup from another device that is not replaced without asking, a backup whose answer from GitHub got lost, people and apps sharing a repository, a write at the same moment that is tried again, files over 1 MB, and errors such as an expired token or a public repository.
@@ -562,7 +590,7 @@ The repository, the token and the state of the backup are saved on the device un
 
 - Progress is stored in the browser's `localStorage`, so it stays on one device and one browser unless it is moved as a file (see [Moving progress](#moving-progress)) or through the backup on GitHub (see [Backing up to GitHub](#backing-up-to-github)). It is not synced, and answers given on two devices are not merged. Progress from the earlier SM-2 version of the app is not carried over.
 - The app uses the default FSRS parameters, which were fitted on Anki users in general, not on children. There is no optimizer in the app; the review log has to be exported and fitted elsewhere.
-- The 3-, 4- and 10-second thresholds are guesses and have not been tested with children.
+- The 3-, 4- and 10-second thresholds, and the 8 and 20 seconds of the two-digit cards, are guesses and have not been tested with children.
 
 ## Files
 
@@ -595,6 +623,8 @@ The repository, the token and the state of the backup are saved on the device un
 - `manifest.webmanifest`, `sw.js`, `icons/`: what makes the web app installable and usable offline. The SVG files in `icons/` are the sources of the PNG icons; the M in them is a letter of Grandstander turned into outlines, so they do not need the font.
 - `fonts/`: the Grandstander and Lexend fonts, and Vazirmatn for Persian, with their licences, bundled so the app looks the same offline.
 - `srs.js`: the FSRS scheduler and card queues. It has no dependencies and works in the browser and in Node.
+- `twodigit.js`: the two-digit cards of MnożenieMax (ids, the sum drawn, its steps, when they may come, their rating) and the sheet of the test and its score. It has no dependencies and works in the browser and in Node.
+- `docs/two-digit-times.md`: the design of the two-digit cards and the test, from a sheet brought home from school.
 - `backup.js`: the backup on GitHub: the calls to the GitHub API, and whether a backup may be replaced. It has no dependencies and works in the browser and in Node.
 - `tests/`: scheduler tests and the py-fsrs reference data, and tests of the StoliceMax, ChemiaMax, LiteraturaMax, JęzykiMax, MapkiMax, AstronomiaMax and BiologiaMax data.
 - `stolice/`: the first address of StoliceMax, which now leads to the app, and a service worker that removes the old offline copy.

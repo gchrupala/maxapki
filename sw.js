@@ -11,12 +11,13 @@
  * other copies stored on the same site. Change CACHE when the list of app
  * files changes.
  */
-const CACHE = 'times-table-cards-v16';
+const CACHE = 'times-table-cards-v17';
 const CACHE_PREFIX = 'times-table-cards-';
 const APP_FILES = [
   './',
   './index.html',
   './srs.js',
+  './twodigit.js',
   './voice.js',
   './answer.js',
   './backup.js',

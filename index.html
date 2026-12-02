@@ -712,6 +712,46 @@
   .card.shake .question { animation: shake 0.35s; }
   .card.enter .question { animation: rise 0.25s ease-out; }
 
+  /* MnożenieMax: the steps of a two-digit sum, one under another:
+     7 × 70 = 490, 7 × 8 = 56, 490 + 56 = 546 */
+  .card.has-steps .question { font-size: clamp(1.8rem, 8cqi, 4rem); }
+  .steps {
+    direction: ltr;
+    display: grid;
+    grid-template-columns: auto auto minmax(3.2ch, auto);
+    align-items: baseline;
+    gap: 0.2em 0.35em;
+    font-size: clamp(1.25rem, 6cqi, 2.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps .step-left { text-align: right; white-space: nowrap; }
+  .steps .box {
+    position: relative;
+    min-width: 3.2ch;
+    min-height: 1.2em;
+    padding-inline: 0.15em;
+    text-align: center;
+    border-bottom: 0.07em solid var(--ink-soft);
+  }
+  .steps .box.is-done { color: var(--ink-soft); }
+  .steps .box.is-active { border: 0.07em solid var(--pen); border-radius: 0.15em; background: var(--card); }
+  .steps .box.is-active:empty::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0.15em;
+    width: 0.06em;
+    height: 0.8em;
+    background: var(--pen);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .steps .ghost { color: var(--ink-soft); opacity: 0.55; }
+  .card.is-right .steps .box { color: var(--good); border-color: var(--good); }
+  .card.is-wrong .steps .box.is-done { color: var(--ink); }
+  .split-btn { align-self: center; }
+
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes shake {
     20% { transform: translateX(-0.12em); }
@@ -1034,6 +1074,75 @@
   .cell.is-mature { background: var(--mature); border-color: var(--mature); }
   .cell.is-off { background: var(--off); border-color: var(--off); opacity: 0.6; }
   .cell.is-current { outline: 2.5px solid var(--pen); outline-offset: 1px; }
+  .exam-open { align-self: center; padding: 0.55rem 1.2rem; font-size: 0.95rem; }
+  .progress .square-title { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
+
+  /* MnożenieMax: the test, a sheet of sums in blocks of 5 as at school */
+  .sheet.exam-sheet { width: min(64rem, 100%); }
+  .exam-start, .exam-run, .exam-between, .exam-result { display: flex; flex-direction: column; gap: 1rem; }
+  .exam-choices { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .exam-go { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.7rem 1.4rem; font-size: 1rem; font-weight: 600; }
+  .exam-go small { font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
+  .exam-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--font-display); font-size: 1.2rem; }
+  .exam-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-soft); }
+  .exam-bar { position: relative; height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; }
+  .exam-bar::after { content: ""; position: absolute; inset: 0; background: var(--pen); transform-origin: left; }
+  .exam-bar.counting::after { animation: wait var(--wait, 120000ms) linear forwards; }
+  [dir="rtl"] .exam-bar::after { transform-origin: right; }
+  .exam-grid { direction: ltr; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem 1.6rem; }
+  @media (max-width: 860px) { .exam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .exam-block { display: flex; flex-direction: column; gap: 0.2rem; }
+  .exam-sum {
+    display: grid;
+    grid-template-columns: 2ch auto 3ch auto minmax(4.2ch, 1fr);
+    align-items: baseline;
+    gap: 0.3em;
+    padding: 0.25rem 0.45rem;
+    min-width: 0;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .exam-sum .exam-n { text-align: right; }
+  .exam-sum .exam-a { min-height: 1.2em; border-bottom: 1.5px dotted var(--ink-soft); text-align: center; font-weight: 700; color: var(--pen); }
+  .exam-sum.is-active { border-color: var(--pen); background: var(--paper); }
+  .exam-tools { display: flex; justify-content: space-between; gap: 0.6rem; }
+  .exam-score { margin: 0; font-family: var(--font-display); font-size: 1.3rem; }
+  .exam-score b { font-size: 2.6rem; color: var(--pen); }
+  .exam-result .coin-note:empty, .exam-rows:empty, #exam-missed:empty, #exam-history:empty, #exam-past:empty { display: none; }
+  .exam-rows { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .exam-row-chip { padding: 0.25rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 0.85rem; }
+  .exam-kinds { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .exam-kinds th, .exam-kinds td { padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--line); text-align: center; }
+  .exam-kinds tbody th { text-align: start; font-weight: 500; }
+  .exam-kinds thead th { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .exam-eg { color: var(--ink-soft); font-size: 0.8rem; white-space: nowrap; }
+  .exam-missed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 1rem; font-variant-numeric: tabular-nums; }
+  .exam-yours { color: var(--bad); font-size: 0.85rem; }
+  .exam-bars { display: flex; align-items: flex-end; gap: 0.35rem; height: 6rem; }
+  .exam-bar-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.15rem; width: 2rem; height: 100%; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .exam-bar-fill { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--mature); }
+
+  /* A sheet to print: on paper, as the one from school */
+  .print-sheet { display: none; }
+  @media print {
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    body > *:not(.print-sheet) { display: none !important; }
+    .print-sheet { display: block; color: #000; font-family: system-ui, sans-serif; font-size: 13pt; direction: ltr; }
+    .print-page { break-after: page; }
+    .print-page:last-child { break-after: auto; }
+    .print-page h2 { margin: 0 0 1em; font-size: 15pt; }
+    .print-name { margin: 0 0 0.6em; }
+    .print-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2em; margin-top: 1.4em; }
+    .print-sum { display: grid; grid-template-columns: 2ch 1.5ch 3ch 1.5ch 1fr; gap: 0.2em; line-height: 2; font-variant-numeric: tabular-nums; }
+    .print-sum span:nth-child(1), .print-sum span:nth-child(3) { text-align: right; }
+  }
+
   /* StoliceMax and ChemiaMax: one square per card, with a flag or formula,
      grouped by continent or group of compounds */
   .map { display: flex; flex-direction: column; gap: 1rem; }
@@ -1314,6 +1423,8 @@
           <div class="question" data-app="times" aria-live="polite">
             <span id="qa">2</span><span class="op" data-t="op">×</span><span id="qb">3</span><span class="op">=</span><span class="slot empty" id="slot"></span>
           </div>
+          <div class="steps" id="steps" data-app="times" hidden></div>
+          <button type="button" class="ghost-btn split-btn" id="split" data-app="times" data-t="split" hidden>Split</button>
           <div class="place" data-app="capitals" aria-live="polite">
             <span class="flag" id="flag" aria-hidden="true"></span>
             <span class="country" id="country"></span>
@@ -1382,6 +1493,11 @@
         <button type="button" class="key ok" data-key="ok" tabindex="-1">OK</button>
       </div>
 
+      <button type="button" class="ghost-btn settings-btn exam-open" id="open-exam" data-app="times">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 10h1.5M15 16h1.5"/></svg>
+        <span data-t="examButton">Test</span>
+      </button>
+
       <div class="choices" id="choices" data-app="capitals chemistry literature languages astronomy biology" data-t-aria="choicesAria">
         <button type="button" class="choice" data-i="0"></button>
         <button type="button" class="choice" data-i="1"></button>
@@ -1416,6 +1532,9 @@
       <h2 data-t="progressTitle">Your times table</h2>
       <p class="sub" data-t="progressSub">Each square is one fact: row × column. Squares fill in as facts move into long-term memory.</p>
       <div class="square" id="square" role="img" data-app="times" data-t-aria="squareAria"></div>
+      <h3 class="square-title" data-app="times" data-t="twoDigitTitle">Two-digit numbers</h3>
+      <p class="sub" data-app="times" data-t="twoDigitSub"></p>
+      <div class="square" id="square2" role="img" data-app="times" data-t-aria="twoDigitAria"></div>
       <div class="map" id="map" role="img" data-app="capitals chemistry literature languages astronomy biology" data-t-aria="squareAria"></div>
       <div class="map-tabs" id="map-tabs" role="group" data-app="maps" data-t-aria="continentsAria"></div>
       <div class="progress-map" data-app="maps"><canvas id="progress-map" role="img" data-t-aria="squareAria"></canvas></div>
@@ -1460,6 +1579,24 @@
       <h3 data-t="extrasTitle">Extra numbers</h3>
       <p class="hint" id="extras-hint"></p>
       <div class="chips" id="extra-chips"></div>
+    </section>
+
+    <section data-app="times">
+      <h3><span data-t="twoDigitSettings">Two-digit numbers times</span> <button type="button" class="info-btn" aria-controls="two-digit-hint" aria-expanded="false">i</button></h3>
+      <p class="hint" id="two-digit-hint" data-t="twoDigitHint" hidden></p>
+      <div class="chips" id="two-digit-chips"></div>
+      <div class="fields">
+        <div class="field"><span><label for="row-time" data-t="rowTime">Time a row in the test</label> <button type="button" class="info-btn" aria-controls="row-time-hint" aria-expanded="false">i</button></span>
+          <select id="row-time">
+            <option value="60"></option>
+            <option value="90"></option>
+            <option value="120"></option>
+            <option value="180"></option>
+            <option value="0"></option>
+          </select>
+        </div>
+        <p class="hint" id="row-time-hint" data-t="rowTimeHint" hidden></p>
+      </div>
     </section>
 
     <section data-app="capitals chemistry literature languages maps astronomy biology">
@@ -1679,6 +1816,72 @@
     </div>
   </div>
 </div>
+<div class="panel" id="exam" role="dialog" aria-modal="true" aria-labelledby="exam-title" hidden>
+  <div class="sheet exam-sheet" id="exam-sheet" tabindex="-1">
+    <div class="exam-start" id="exam-start">
+      <h2 id="exam-title" data-t="examTitle">Test</h2>
+      <p id="exam-intro"></p>
+      <div class="exam-choices">
+        <button type="button" class="primary-btn exam-go" data-rows="5"><span data-t="examWhole">Whole sheet</span><small id="exam-whole-what"></small></button>
+        <button type="button" class="ghost-btn exam-go" data-rows="1"><span data-t="examOne">One row</span><small id="exam-one-what"></small></button>
+      </div>
+      <section id="exam-past"></section>
+      <div class="sheet-foot">
+        <button type="button" class="ghost-btn" id="exam-print" data-t="examPrint">Print a sheet</button>
+        <button type="button" class="primary-btn" id="close-exam" data-t="close">Done</button>
+      </div>
+    </div>
+    <div class="exam-run" id="exam-run" hidden>
+      <div class="exam-head">
+        <strong id="exam-row"></strong>
+        <span class="exam-clock" id="exam-clock"></span>
+      </div>
+      <div class="exam-bar" id="exam-bar"></div>
+      <div class="exam-grid" id="exam-grid"></div>
+      <div class="exam-tools">
+        <button type="button" class="ghost-btn" id="exam-skip" data-t="examSkip">Skip</button>
+        <button type="button" class="ghost-btn" id="exam-end" data-t="examEndRow">End the row</button>
+      </div>
+      <div class="keypad" id="exam-keypad" data-t-aria="keypadAria">
+        <button type="button" class="key" data-ekey="1" tabindex="-1">1</button>
+        <button type="button" class="key" data-ekey="2" tabindex="-1">2</button>
+        <button type="button" class="key" data-ekey="3" tabindex="-1">3</button>
+        <button type="button" class="key" data-ekey="4" tabindex="-1">4</button>
+        <button type="button" class="key" data-ekey="5" tabindex="-1">5</button>
+        <button type="button" class="key" data-ekey="6" tabindex="-1">6</button>
+        <button type="button" class="key" data-ekey="7" tabindex="-1">7</button>
+        <button type="button" class="key" data-ekey="8" tabindex="-1">8</button>
+        <button type="button" class="key" data-ekey="9" tabindex="-1">9</button>
+        <button type="button" class="key" data-ekey="del" tabindex="-1" data-t-aria="deleteAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
+        </button>
+        <button type="button" class="key" data-ekey="0" tabindex="-1">0</button>
+        <button type="button" class="key ok" data-ekey="ok" tabindex="-1">OK</button>
+      </div>
+    </div>
+    <div class="exam-between" id="exam-between" hidden>
+      <h2 id="exam-between-title"></h2>
+      <p id="exam-between-text"></p>
+      <div class="sheet-foot">
+        <button type="button" class="primary-btn" id="exam-next-row" data-t="examNextRow">Next row</button>
+      </div>
+    </div>
+    <div class="exam-result" id="exam-result" hidden>
+      <h2 data-t="examTitle">Test</h2>
+      <p class="exam-score" id="exam-score"></p>
+      <p class="coin-note" id="exam-coins"></p>
+      <div class="exam-rows" id="exam-rows"></div>
+      <table class="exam-kinds" id="exam-kinds"></table>
+      <section id="exam-missed"></section>
+      <section id="exam-history"></section>
+      <div class="sheet-foot">
+        <button type="button" class="ghost-btn" id="exam-again" data-t="examAgain">Again</button>
+        <button type="button" class="primary-btn" id="close-exam-result" data-t="close">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="print-sheet" id="print-sheet" aria-hidden="true"></div>
 <div class="panel" id="showcase" role="dialog" aria-modal="true" aria-labelledby="showcase-name" hidden>
   <div class="sheet showcase-sheet" id="showcase-sheet" tabindex="-1">
     <div class="showcase-art" id="showcase-art"></div>
@@ -1745,6 +1948,7 @@
 </div>
 
 <script src="srs.js"></script>
+<script src="twodigit.js"></script>
 <script src="voice.js"></script>
 <script src="answer.js"></script>
 <script src="backup.js"></script>
@@ -2020,10 +2224,13 @@
       // Version of the settings layout; 2 added the extra numbers, 3 made the
       // language follow the device unless one is chosen, 4 lowered the default
       // time to answer from 20 to 10 seconds, 5 added coins, 6 raised the coin
-      // rewards (and lowered the shop prices).
-      layout: 6,
+      // rewards (and lowered the shop prices), 7 added the two-digit cards
+      // (twoDigit: their multipliers) and the test (rowSeconds: the time for
+      // a row of 20 sums, 0 = no limit).
+      layout: 7,
       fastSeconds: SRS.DEFAULTS.fastSeconds,
-      settings: () => ({ size: 12, tables: range(12).concat(DEFAULT_EXTRAS), newPerDay: 10, retention: 0.9, answerTime: 10 }),
+      settings: () => ({ size: 12, tables: range(12).concat(DEFAULT_EXTRAS), newPerDay: 10, retention: 0.9, answerTime: 10,
+        twoDigit: TWO_DIGIT.MULTIPLIERS.slice(), rowSeconds: TWO_DIGIT.ROW_SECONDS }),
       rewards: TROPHIES,
       strings: () => ({}),
     },
@@ -2329,6 +2536,12 @@
         for (let l = 1; l <= (c.reward || 0); l++) s.coins += LEVEL_COINS[l] - OLD_LEVEL_COINS[l];
       }
     }
+    if (layout < 7) {
+      // The two-digit cards came: for everyone, each multiplier once its
+      // facts are learned (see heldBack).
+      s.settings.twoDigit = TWO_DIGIT.MULTIPLIERS.slice();
+      s.settings.rowSeconds = TWO_DIGIT.ROW_SECONDS;
+    }
     if (layout < 5) {
       // Facts learned before coins existed count from the start.
       s.coins = 0;
@@ -2397,6 +2610,14 @@
     if (!state.cards[id]) state.cards[id] = { ...SRS.newCard(id), a, b, seed: Math.random() };
     return state.cards[id];
   }
+
+  // A two-digit card: a family of sums such as 7 × 71 to 7 × 79 (twodigit.js).
+  function twoDigitCard(a, t) {
+    const id = TWO_DIGIT.id(a, t);
+    if (!state.cards[id]) state.cards[id] = { ...SRS.newCard(id), a, t, seed: Math.random() };
+    return state.cards[id];
+  }
+  const twoDigitOf = (id) => (isTimes() ? TWO_DIGIT.parse(id) : null);
 
   // Numbers that can be added on top of the 10 × 10 or 12 × 12 table.
   function extraChoices() {
@@ -2726,6 +2947,9 @@
           if (isActive(a, b)) list.push(factCard(a, b));
         }
       }
+      for (const a of state.settings.twoDigit || []) {
+        for (const t of TWO_DIGIT.TENS) list.push(twoDigitCard(a, t));
+      }
     } else {
       const on = new Set(state.settings[app.groupKey]);
       // MapkiMax: also the kinds of places switched on.
@@ -2762,7 +2986,18 @@
   //    learned or was answered, so the same word is not asked twice in a few
   //    minutes (as Anki buries siblings). It comes on a later day.
   // A card of a level switched off holds nothing back.
+  // MnożenieMax holds a new two-digit card back until the facts it builds
+  // on are learned: 7 × 7_ waits for 7 × 1 to 7 × 9.
   function heldBack(cards) {
+    if (isTimes()) {
+      const ready = {};
+      return (c) => {
+        const two = c.type === 'new' && twoDigitOf(c.id);
+        if (!two) return false;
+        if (!(two.a in ready)) ready[two.a] = TWO_DIGIT.ready(two.a, state.cards);
+        return !ready[two.a];
+      };
+    }
     if (app.id !== 'languages') return () => false;
     const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
     const busy = new Set();
@@ -2842,6 +3077,14 @@
   let lastId = null;
   let mode = 'ask'; // ask | right | wrong | done
   let typed = ''; // MnożenieMax: the digits typed
+  // MnożenieMax: the sum on the card, { a, b }. A two-digit card also has
+  // two ({ a, t } of the card) and, while it is asked in steps, steps
+  // (TWO_DIGIT.steps), box (the step being answered), got (the values of the
+  // steps answered), missed (steps answered wrong first), fixing (the step
+  // was wrong: its right value shows in grey, to be typed) and split (the
+  // child asked for the steps).
+  let sum = null;
+  const lastDrawn = {}; // MnożenieMax: the second number shown last of each two-digit card
   let options = []; // the apps with four answers: the cards whose answers are the choices
   let picked = null; // the apps with four answers: the wrong answer picked
   // JęzykiMax: an answer in the child's own words, judged: { right, close,
@@ -2875,7 +3118,9 @@
   // panel is open or the app is in the background.
   function armGiveUp() {
     clearTimeout(giveUpTimer);
-    const seconds = state.settings.answerTime;
+    // A two-digit sum takes longer: at least TWO_DIGIT.ANSWER_TIME.
+    const set = state.settings.answerTime;
+    const seconds = set && sum && sum.two ? Math.max(set, TWO_DIGIT.ANSWER_TIME) : set;
     const writing = !!ownCard() && $('own-input').value !== '';
     if (mode === 'ask' && typed === '' && !writing && seconds > 0 && !panelOpen() && document.visibilityState !== 'hidden') {
       // MapkiMax: a pin placed but not confirmed is the answer.
@@ -2982,6 +3227,7 @@
     heardId = null;
     const c = again ? state.cards[again.id] : SRS.pickNext(queues(), avoidList());
     typed = '';
+    sum = c && isTimes() ? newSum(c, again) : null;
     picked = null;
     pin = null;
     mapAnswer = null;
@@ -3008,6 +3254,7 @@
       feedback = ask
         ? () => esc((first ? T().newOne + ' ' : '') + ask(c.id))
         : () => (first ? T().newOne : T().typeAnswer);
+      if (sum && sum.steps) feedback = () => stepFeedback(first);
       flash('enter');
     }
     render();
@@ -3021,6 +3268,56 @@
     if (own && ownModes(own).write) $('own-input').focus({ preventScroll: true });
   }
 
+  // MnożenieMax: the sum to ask for card c. A two-digit card draws its
+  // second number (after Back, the same sum again), and is asked in steps
+  // until it has passed its learning steps.
+  function newSum(c, again) {
+    const two = twoDigitOf(c.id);
+    if (!two) return { a: c.a, b: c.b };
+    const b = again && again.sum ? again.sum.b : TWO_DIGIT.draw(two.t, lastDrawn[c.id]);
+    lastDrawn[c.id] = b;
+    return { a: two.a, b, two, steps: c.type === 'review' ? null : TWO_DIGIT.steps(two.a, b), box: 0, got: [], missed: 0, fixing: false, split: false };
+  }
+
+  // MnożenieMax: what the digits typed should come to: the step being
+  // answered, or the product.
+  const expected = () => (sum.steps ? sum.steps[sum.box].value : sum.a * sum.b);
+
+  // MnożenieMax: the line under a sum asked in steps.
+  function stepFeedback(first) {
+    const t = T();
+    if (sum.fixing) return '<strong>' + esc(t.notQuite) + '</strong> ' + esc(t.typeToGoOn(sum.steps[sum.box].value));
+    return esc((first && sum.box === 0 ? t.newOne + ' ' : '') + t.stepsHint);
+  }
+
+  // MnożenieMax: the digits typed into the step being answered. A wrong
+  // step shows its right value, which the child types to go on; the card
+  // then counts as not known (Again). The last step is the answer.
+  function answerStep() {
+    const want = String(expected());
+    if (sum.box === sum.steps.length - 1) return submit(Number(typed));
+    if (typed !== want) {
+      if (!sum.fixing) {
+        sum.missed += 1;
+        sum.fixing = true;
+        typed = '';
+        flash('shake');
+      } else if (typed.length >= want.length || !want.startsWith(typed)) {
+        typed = '';
+        flash('shake');
+      }
+      renderCard();
+      if (!typed) armGiveUp();
+      return;
+    }
+    sum.got.push(Number(want));
+    sum.box += 1;
+    sum.fixing = false;
+    typed = '';
+    renderCard();
+    armGiveUp();
+  }
+
   // value: the answer (MnożenieMax: the number typed; StoliceMax and ChemiaMax:
   // the id of the card whose answer was picked), or null when nothing was given
   // within the time limit, so the card counts as not known (Again), like a
@@ -3030,7 +3327,7 @@
     pauseTimers();
     const c = current();
     if (mode !== 'ask' || !c) return;
-    const before = { id: c.id, card: JSON.parse(JSON.stringify(c)), options: options.slice(), offered: langOffered, lastId };
+    const before = { id: c.id, card: JSON.parse(JSON.stringify(c)), options: options.slice(), offered: langOffered, lastId, sum: sum && { b: sum.b } };
     const timedOut = value === null;
     const ms = (at || performance.now()) - shownAt;
     // JęzykiMax: how an answer in the child's own words was judged; on a
@@ -3039,6 +3336,7 @@
     let right;
     let grade;
     let logged = value;
+    let helped = false; // MnożenieMax: a two-digit sum right after a step answered wrong
     if (isMaps()) {
       // MapkiMax: the distance from the pin to the place gives the rating,
       // even on the first showing, since a pin close to a place is no guess.
@@ -3058,8 +3356,17 @@
       if (right && own.close) grade = SRS.HARD;
       logged = timedOut ? null : own.text;
     } else {
-      right = !timedOut && value === (isTimes() ? c.a * c.b : c.id);
-      grade = SRS.autoGrade(right, ms / 1000, c.type, cfg());
+      right = !timedOut && value === (isTimes() ? sum.a * sum.b : c.id);
+      if (sum && sum.two) {
+        // A two-digit sum: its own times; at best Good in steps, Hard after
+        // Split, and Again after a step answered wrong.
+        const times = { ...cfg(), fastSeconds: TWO_DIGIT.FAST_SECONDS, slowSeconds: TWO_DIGIT.SLOW_SECONDS };
+        grade = TWO_DIGIT.rate(SRS.autoGrade(right, ms / 1000, c.type, times), { steps: !!sum.steps, split: sum.split, missed: sum.missed > 0 });
+        helped = right && sum.missed > 0;
+        if (helped) right = false;
+      } else {
+        grade = SRS.autoGrade(right, ms / 1000, c.type, cfg());
+      }
       // StoliceMax and ChemiaMax: with four answers to choose from, a right
       // answer the first time may be a guess. It is never Easy, so the country goes through the
       // learning steps.
@@ -3068,7 +3375,10 @@
     const wasNew = c.type === 'new';
     const updated = SRS.answer(c, grade, now(), cfg());
     state.cards[c.id] = updated;
-    state.log.push([now(), c.id, grade, STATE_CODES[c.type], Math.round(ms), logged]);
+    const entry = [now(), c.id, grade, STATE_CODES[c.type], Math.round(ms), logged];
+    // A two-digit card: the second number of the sum, and how it was asked.
+    if (sum && sum.two) entry.push(sum.b, sum.split ? 'split' : sum.steps ? 'steps' : '');
+    state.log.push(entry);
 
     const d = daily();
     d.answered += 1;
@@ -3080,16 +3390,24 @@
     undos.push({ ...before, daily: d, right, wasNew, coins: reward.coins });
     save();
 
-    if (right) {
+    if (helped) {
+      // The steps were finished with a step put right: no praise, no coins.
+      mode = 'right';
+      feedback = () => '<strong>' + esc(T().thatsIt) + '</strong><br>' + esc(T().comesBack(whenText(updated.due)));
+      advanceIn(0, true);
+    } else if (right) {
       mode = 'right';
       const coinNote = () => (reward.coins
         ? '<br><span class="coin-note">' + coinIcon() + esc(T().coinReason[LEVEL_NAMES[reward.level]] + ' ' + T().coins(reward.coins)) + '</span>'
         : '');
       const away = () => (isMaps() ? ' ' + esc(distanceText()) : '');
       // JęzykiMax: an answer written nearly right; the right one is on the card.
+      // MnożenieMax: after Split, a nudge to try without the steps.
+      const split = !!sum && sum.split;
       const praise = () => (own && own.close
         ? '<strong>' + esc(T().nearlyRight) + '</strong> ' + esc(T().mindSpelling)
-        : '<strong>' + esc(T().praise[PRAISE[grade]]) + '</strong>');
+        : split ? '<strong>' + esc(T().praise.good) + '</strong> ' + esc(T().splitNext)
+          : '<strong>' + esc(T().praise[PRAISE[grade]]) + '</strong>');
       feedback = () => praise() + away() + '<br>' + esc(T().comesBack(whenText(updated.due))) + coinNote();
       // Time to read the coins, in JęzykiMax a translation, and in MapkiMax
       // to see the place on the map.
@@ -3105,9 +3423,11 @@
       mode = 'wrong';
       let answer;
       if (isTimes()) {
-        const product = c.a * c.b;
-        answer = () => esc(ltr(fact(c.a, c.b) + ' = ' + num(product))) + '.<br>' + esc(T().typeToGoOn(product));
+        const product = sum.a * sum.b;
+        answer = () => esc(ltr(fact(sum.a, sum.b) + ' = ' + num(product))) + '.<br>' + esc(T().typeToGoOn(product));
         typed = '';
+        // A two-digit sum shows its steps worked out.
+        if (sum.two && !sum.steps) sum.steps = TWO_DIGIT.steps(sum.a, sum.b);
       } else {
         picked = value;
         // JęzykiMax: the right answer in the child's own words is said, or
@@ -3126,7 +3446,7 @@
     sayByItself();
     listenAnew(); // after a wrong answer, for the right one
   }
-  const submitTyped = () => submit(Number(typed));
+  const submitTyped = () => (sum && sum.steps ? answerStep() : submit(Number(typed)));
   // MapkiMax: how far the pin is from the place, such as "312 km away".
   const distanceText = () => (mapAnswer.km < 0.5
     ? T().onTheSpot
@@ -3171,7 +3491,7 @@
   // MnożenieMax: in "wrong" mode the child copies the right answer to move on.
   function checkCopy() {
     const c = current();
-    const answer = String(c.a * c.b);
+    const answer = String(sum.a * sum.b);
     if (typed === answer) {
       moveOn(c);
     } else if (typed.length >= answer.length || !answer.startsWith(typed)) {
@@ -3203,12 +3523,13 @@
     if (mode !== 'ask') return;
 
     // Check the answer once it has as many digits as the right one, or after
-    // a pause for a shorter answer.
-    const c = current();
+    // a pause for a shorter answer. A step being put right is checked as it
+    // is typed.
     pauseTimers();
-    if (typed.length >= String(c.a * c.b).length) submitTyped();
-    else if (typed) idleTimer = setTimeout(submitTyped, IDLE_SUBMIT_MS);
-    else armGiveUp(); // everything deleted: the time limit starts again
+    const want = String(expected());
+    if (typed.length >= want.length || (sum.fixing && !want.startsWith(typed))) submitTyped();
+    else if (typed && !sum.fixing) idleTimer = setTimeout(submitTyped, IDLE_SUBMIT_MS);
+    else if (!typed) armGiveUp(); // everything deleted: the time limit starts again
   }
 
   // StoliceMax and ChemiaMax: i is the answer tapped (0 to 3). After a wrong answer the
@@ -3407,13 +3728,27 @@
     square.textContent = '';
     square.style.setProperty('--cols', edge.length + 1);
     cells = {};
+    let into = square;
     const add = (cls, text) => {
       const el = document.createElement('div');
       el.className = cls;
       el.textContent = text;
-      square.appendChild(el);
+      into.appendChild(el);
       return el;
     };
+    // The two-digit cards: multipliers down, tens digits across (7_ is
+    // 71 to 79).
+    const square2 = $('square2');
+    square2.textContent = '';
+    square2.style.setProperty('--cols', TWO_DIGIT.TENS.length + 1);
+    into = square2;
+    add('corner', T().op);
+    for (const t of TWO_DIGIT.TENS) add('hd', num(t) + '_');
+    for (const a of TWO_DIGIT.MULTIPLIERS) {
+      add('hd', num(a));
+      for (const t of TWO_DIGIT.TENS) cells[TWO_DIGIT.id(a, t)] = add('cell', '');
+    }
+    into = square;
     add('corner', T().op);
     for (const b of edge) add('hd', num(b));
     for (const a of edge) {
@@ -3485,10 +3820,16 @@
     // the grid.
     const hints = !isTimes() && choice().tileHints;
     const marked = hints && mode === 'ask' ? null : currentId;
+    // MnożenieMax: two-digit cards waiting for their facts.
+    const waits = isTimes() ? heldBack(activeCards()) : () => false;
     for (const [id, el] of Object.entries(els)) {
       let c;
       let label;
-      if (isTimes()) {
+      const two = twoDigitOf(id);
+      if (two) {
+        c = twoDigitCard(two.a, two.t);
+        label = ltr(num(two.a) + ' ' + t.op + ' ' + num(two.t * 10 + 1) + '–' + num(two.t * 10 + 9));
+      } else if (isTimes()) {
         const [a, b] = id.split('x').map(Number);
         c = factCard(a, b);
         label = fact(a, b);
@@ -3503,12 +3844,14 @@
         const group = choice().group(id);
         learned[group] = (learned[group] || 0) + 1;
       }
+      const waiting = on && waits(c);
       el.className = 'cell' +
         (s === 'new' ? '' : ' is-' + s) +
-        (on ? '' : ' is-off') +
+        (on && !waiting ? '' : ' is-off') +
         (c.id === marked ? ' is-current' : '');
       let tip;
       if (!on) tip = t.tipOff;
+      else if (waiting) tip = t.tipWaits(ltr(num(two.a) + ' ' + t.op + ' ' + num(1) + '–' + num(9)));
       else if (s === 'new') tip = t.tipNew;
       else if (s === 'learning') tip = t.tipLearning(whenText(c.due));
       else tip = t.tipReview(whenText(c.due));
@@ -3536,23 +3879,28 @@
     el.classList.toggle('is-wrong', mode === 'wrong');
     if (!c) return;
     if (isTimes()) {
-      $('qa').textContent = num(c.a);
-      $('qb').textContent = num(c.b);
+      $('qa').textContent = num(sum.a);
+      $('qb').textContent = num(sum.b);
       const slot = $('slot');
       slot.textContent = '';
+      // In steps, the digits go into the step being answered.
+      const inSteps = !!sum.steps;
       if (mode === 'wrong') {
-        const answer = String(c.a * c.b);
+        const answer = String(sum.a * sum.b);
         slot.append(num(typed));
         const ghost = document.createElement('span');
         ghost.className = 'ghost';
         ghost.textContent = num(answer.slice(typed.length));
         slot.append(ghost);
-      } else if (mode === 'right' && typed === '') {
-        slot.textContent = num(c.a * c.b);
-      } else {
+      } else if (mode === 'right' && (typed === '' || inSteps)) {
+        slot.textContent = num(sum.a * sum.b);
+      } else if (!inSteps) {
         slot.textContent = num(typed);
       }
-      slot.classList.toggle('empty', mode === 'ask' && typed === '');
+      slot.classList.toggle('empty', mode === 'ask' && typed === '' && !inSteps);
+      renderSteps();
+      $('split').hidden = !(mode === 'ask' && sum.two && !inSteps);
+      el.classList.toggle('has-steps', inSteps);
     } else if (isMaps()) {
       const place = BY_PLACE[c.id];
       $('place-kind').innerHTML = '<span class="icon" aria-hidden="true">' + KIND_ICONS[place.kind] + '</span>' + esc(T().kinds[place.kind]);
@@ -3636,6 +3984,36 @@
     renderVoice();
   }
 
+  // MnożenieMax: the steps of a two-digit sum, such as 7 × 70 = 490,
+  // 7 × 8 = 56, 490 + 56 = 546. While it is being answered the step to
+  // answer is outlined; once answered, all are filled in.
+  function renderSteps() {
+    const box = $('steps');
+    box.hidden = !sum.steps;
+    if (!sum.steps) {
+      box.innerHTML = '';
+      return;
+    }
+    const answered = mode !== 'ask';
+    box.innerHTML = sum.steps.map((step, i) => {
+      const known = answered || i < sum.box;
+      const left = step.op === '+'
+        ? (answered || sum.box >= 2 ? num(step.x) + ' + ' + num(step.y) : '… + …')
+        : num(step.x) + ' ' + T().op + ' ' + num(step.y);
+      let cls = 'box';
+      let value = '';
+      if (known) {
+        cls += ' is-done';
+        value = esc(num(step.value));
+      } else if (i === sum.box) {
+        cls += ' is-active';
+        value = esc(num(typed));
+        if (sum.fixing) value += '<span class="ghost">' + esc(num(String(step.value).slice(typed.length))) + '</span>';
+      }
+      return '<span class="step-left">' + esc(left) + '</span><span class="op">=</span><span class="' + cls + '">' + value + '</span>';
+    }).join('');
+  }
+
   function render() {
     const t = T();
     const n = counts();
@@ -3707,7 +4085,8 @@
 
     const active = activeCards();
     const dues = active.filter((c) => c.type !== 'new').map((c) => c.due);
-    const unseen = active.some((c) => c.type === 'new');
+    const waits = heldBack(active);
+    const unseen = active.some((c) => c.type === 'new' && !waits(c));
     if (unseen) dues.push(SRS.dayStart(today() + 1, ROLLOVER));
     $('done-next').textContent = dues.length ? t.nextCards(whenText(Math.min(...dues))) : '';
     $('more-new').hidden = !unseen;
@@ -7913,6 +8292,9 @@
 
   // ---------- language ----------
 
+  // A time in minutes, such as "2 min" or "1,5 min".
+  const minutes = (seconds) => new Intl.NumberFormat(lang(), { style: 'unit', unit: 'minute', unitDisplay: 'short', maximumFractionDigits: 1 }).format(seconds / 60);
+
   function applyLanguage() {
     const t = T();
     document.documentElement.lang = lang();
@@ -7922,6 +8304,9 @@
     document.querySelectorAll('#keypad [data-key]').forEach((el) => {
       if (/^[0-9]$/.test(el.dataset.key)) el.textContent = num(el.dataset.key);
     });
+    document.querySelectorAll('#exam-keypad [data-ekey]').forEach((el) => {
+      if (/^[0-9]$/.test(el.dataset.ekey)) el.textContent = num(el.dataset.ekey);
+    });
     const percent = new Intl.NumberFormat(lang(), { style: 'percent' });
     for (const opt of $('retention').options) opt.textContent = percent.format(Number(opt.value));
     const seconds = new Intl.NumberFormat(lang(), { style: 'unit', unit: 'second', unitDisplay: 'short' });
@@ -7929,6 +8314,7 @@
       opt.textContent = opt.value === '0' ? t.noLimit : seconds.format(Number(opt.value));
     }
     for (const opt of $('map-view').options) opt.textContent = t.mapViews ? t.mapViews[opt.value] : '';
+    for (const opt of $('row-time').options) opt.textContent = opt.value === '0' ? t.noLimit : minutes(Number(opt.value));
     for (const opt of $('next-after').options) {
       opt.textContent = opt.value === '0' ? t.nextOnTap : opt.value === '-1' ? t.nextNow : seconds.format(Number(opt.value));
     }
@@ -7964,7 +8350,7 @@
 
   // ---------- panels ----------
 
-  const panels = [$('settings'), $('shop'), $('apps'), $('showcase'), $('collection')];
+  const panels = [$('settings'), $('shop'), $('apps'), $('showcase'), $('collection'), $('exam')];
   const panelOpen = () => panels.some((p) => !p.hidden);
 
   // Open the panel first, so it opens even if filling it in fails: the
@@ -7984,6 +8370,7 @@
       else if (which === 'shop') renderShop();
       else if (which === 'apps') renderApps();
       else if (which === 'collection') renderCollection();
+      else if (which === 'exam') renderExamStart();
     } catch (e) {
       noteError(e);
     }
@@ -8004,9 +8391,11 @@
       prefs.appsSeen = Object.keys(APPS).length;
       savePrefs();
     }
+    // Closing the test while it is under way leaves it.
+    stopExam();
     for (const p of panels) p.hidden = true;
     document.body.classList.remove('panel-open');
-    for (const id of ['open-settings', 'open-shop', 'open-apps', 'trophies']) $(id).blur();
+    for (const id of ['open-settings', 'open-shop', 'open-apps', 'open-exam', 'trophies']) $(id).blur();
     if (mode === 'done' || !activeCards().some((c) => c.id === currentId)) next();
     else {
       render();
@@ -8032,10 +8421,11 @@
   $('close-apps').addEventListener('click', closePanel);
   $('close-showcase').addEventListener('click', closePanel);
   $('close-collection').addEventListener('click', closePanel);
-  // A tap on the dimmed area around a panel closes it.
+  // A tap on the dimmed area around a panel closes it, but not the test
+  // under way.
   for (const p of panels) {
     p.addEventListener('click', (e) => {
-      if (e.target === p) closePanel();
+      if (e.target === p && !(p.id === 'exam' && examRunning())) closePanel();
     });
   }
 
@@ -8148,6 +8538,310 @@
     renderShop();
     render();
     celebrate(id);
+  });
+
+  // ---------- MnożenieMax: the test ----------
+
+  // A sheet like the one from school (twodigit.js): rows of 20 sums, each
+  // row with its own time (settings.rowSeconds), the answers judged only at
+  // the end. A sum left out comes back after the 20th, while the row has
+  // time. Tests done are kept in state.exams:
+  //   { at, rowSeconds, seconds (time taken), rows: [[[a, b, typed or null, ms], …], …], right, coins }
+  const EXAM_KEEP = 100; // tests kept
+  const EXAM_COINS = 10; // for the best score so far of a length, once a day
+  // The test under way: rows ([[a, b], …] each), answers and times (ms
+  // from the start of the row) in the same shape, row and at (the sum
+  // being answered), typed, used (ms each row took), seconds (for a row).
+  let exam = null;
+  const EXAM_EXAMPLES = { one: [1, 93], ten: [10, 79], fact: [7, 8], round: [8, 70], double: [2, 69], split: [7, 78] };
+
+  const examRunning = () => !!exam && (!$('exam-run').hidden || !$('exam-between').hidden);
+
+  function showExamPart(part) {
+    for (const id of ['exam-start', 'exam-run', 'exam-between', 'exam-result']) $(id).hidden = id !== part;
+  }
+
+  function stopExam() {
+    if (!exam) return;
+    clearTimeout(exam.rowTimer);
+    clearTimeout(exam.idle);
+    clearInterval(exam.clock);
+    exam = null;
+  }
+
+  function renderExamStart() {
+    stopExam();
+    const t = T();
+    const secs = state.settings.rowSeconds ?? TWO_DIGIT.ROW_SECONDS;
+    const per = secs ? minutes(secs) : t.noLimit;
+    $('exam-intro').textContent = t.examIntro(TWO_DIGIT.PER_ROW, per);
+    $('exam-whole-what').textContent = t.examWhat(TWO_DIGIT.ROWS * TWO_DIGIT.PER_ROW, secs ? minutes(secs * TWO_DIGIT.ROWS) : t.noLimit);
+    $('exam-one-what').textContent = t.examWhat(TWO_DIGIT.PER_ROW, per);
+    $('exam-past').innerHTML = examHistory(TWO_DIGIT.ROWS) + examHistory(1);
+    showExamPart('exam-start');
+  }
+
+  // The scores of the last 10 tests of a length, as bars.
+  function examHistory(rows) {
+    const t = T();
+    const past = (state.exams || []).filter((e) => e.rows.length === rows).slice(-10);
+    if (!past.length) return '';
+    const total = rows * TWO_DIGIT.PER_ROW;
+    const day = (at) => new Date(at).toLocaleDateString(lang(), { day: 'numeric', month: 'short' });
+    return '<h3>' + esc(t.examHistory[rows === 1 ? 'one' : 'whole']) + '</h3><div class="exam-bars">' +
+      past.map((e) => '<span class="exam-bar-col" title="' + esc(day(e.at)) + '"><b>' + esc(num(e.right)) + '</b>' +
+        '<span class="exam-bar-fill" style="height: ' + Math.round((100 * e.right) / total) + '%"></span></span>').join('') +
+      '</div>';
+  }
+
+  function startExam(rows) {
+    stopExam();
+    const sheet = TWO_DIGIT.sheet(rows);
+    exam = {
+      rows: sheet,
+      answers: sheet.map((r) => r.map(() => null)),
+      times: sheet.map((r) => r.map(() => 0)),
+      row: 0,
+      at: 0,
+      typed: '',
+      used: [],
+      seconds: state.settings.rowSeconds ?? TWO_DIGIT.ROW_SECONDS,
+    };
+    startRow();
+  }
+
+  function startRow() {
+    const t = T();
+    exam.at = 0;
+    exam.typed = '';
+    exam.rowStart = performance.now();
+    showExamPart('exam-run');
+    $('exam-row').textContent = exam.rows.length > 1 ? t.examRow(exam.row + 1, exam.rows.length) : t.examOne;
+    const bar = $('exam-bar');
+    bar.classList.remove('counting');
+    bar.hidden = !exam.seconds;
+    if (exam.seconds) {
+      bar.style.setProperty('--wait', exam.seconds * 1000 + 'ms');
+      void bar.offsetWidth; // restart the line
+      bar.classList.add('counting');
+      exam.rowTimer = setTimeout(() => endRow(true), exam.seconds * 1000);
+    }
+    renderExamClock();
+    exam.clock = setInterval(renderExamClock, 1000);
+    renderExamGrid();
+    $('exam-sheet').focus({ preventScroll: true });
+  }
+
+  // The time left in the row (or taken, with no limit), as 1:05.
+  function renderExamClock() {
+    if (!exam) return;
+    const gone = performance.now() - exam.rowStart;
+    const ms = exam.seconds ? Math.max(0, exam.seconds * 1000 - gone) : gone;
+    const secs = exam.seconds ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
+    $('exam-clock').textContent = ltr(num(Math.floor(secs / 60)) + ':' + num(String(secs % 60).padStart(2, '0')));
+  }
+
+  // The sums of the row in blocks of 5, as on the sheet.
+  function renderExamGrid() {
+    const t = T();
+    const row = exam.rows[exam.row];
+    const answers = exam.answers[exam.row];
+    let html = '';
+    for (let from = 0; from < row.length; from += TWO_DIGIT.BLOCK) {
+      html += '<div class="exam-block">';
+      for (let i = from; i < from + TWO_DIGIT.BLOCK; i++) {
+        const [a, b] = row[i];
+        const active = i === exam.at;
+        const shown = active && exam.typed ? exam.typed : answers[i] === null ? '' : String(answers[i]);
+        html += '<button type="button" class="exam-sum' + (active ? ' is-active' : '') + (answers[i] !== null ? ' is-done' : '') + '" data-sum="' + i + '">' +
+          '<span class="exam-n">' + esc(num(a)) + '</span><span class="op">' + esc(t.op) + '</span><span class="exam-n">' + esc(num(b)) + '</span>' +
+          '<span class="op">=</span><span class="exam-a">' + esc(num(shown)) + '</span></button>';
+      }
+      html += '</div>';
+    }
+    $('exam-grid').innerHTML = html;
+  }
+
+  // A key of the test's keypad. An answer goes in once it has as many
+  // digits as the right one, on OK, or after a pause, without saying
+  // whether it is right. Delete with nothing typed takes an answer back.
+  function examPress(key) {
+    if (!exam || $('exam-run').hidden) return;
+    clearTimeout(exam.idle);
+    const answers = exam.answers[exam.row];
+    if (key === 'ok') {
+      if (exam.typed) examCommit();
+      return;
+    }
+    if (key === 'del') {
+      if (exam.typed) exam.typed = exam.typed.slice(0, -1);
+      else answers[exam.at] = null;
+    } else if (exam.typed.length < 4) {
+      exam.typed += key;
+    }
+    renderExamGrid();
+    if (!exam.typed) return;
+    const [a, b] = exam.rows[exam.row][exam.at];
+    if (exam.typed.length >= String(a * b).length) examCommit();
+    else exam.idle = setTimeout(examCommit, IDLE_SUBMIT_MS);
+  }
+
+  // Keeps what was typed as the answer of the sum.
+  function examSave() {
+    clearTimeout(exam.idle);
+    if (!exam.typed) return;
+    exam.answers[exam.row][exam.at] = Number(exam.typed);
+    exam.times[exam.row][exam.at] = Math.round(performance.now() - exam.rowStart);
+    exam.typed = '';
+  }
+  function examCommit() {
+    examSave();
+    examMove();
+  }
+
+  // On to the next sum without an answer, after the 20th from the first
+  // again. Once every sum has an answer, the row ends.
+  function examMove() {
+    const answers = exam.answers[exam.row];
+    const n = answers.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (exam.at + k) % n;
+      if (answers[i] === null) {
+        exam.at = i;
+        return renderExamGrid();
+      }
+    }
+    endRow(false);
+  }
+
+  // timeUp: the time of the row ran out. What was typed counts, as what is
+  // written on paper.
+  function endRow(timeUp) {
+    if (!exam) return;
+    const t = T();
+    examSave();
+    clearTimeout(exam.rowTimer);
+    clearInterval(exam.clock);
+    const gone = performance.now() - exam.rowStart;
+    exam.used[exam.row] = exam.seconds ? Math.min(gone, exam.seconds * 1000) : gone;
+    $('exam-bar').classList.remove('counting');
+    if (exam.row + 1 < exam.rows.length) {
+      showExamPart('exam-between');
+      $('exam-between-title').textContent = timeUp ? t.timeUp : t.examRowDone(exam.row + 1);
+      $('exam-between-text').textContent = t.examNextRowText(exam.row + 2, exam.rows.length);
+      $('exam-next-row').focus({ preventScroll: true });
+    } else {
+      finishExam();
+    }
+  }
+
+  function finishExam() {
+    const rows = exam.rows.map((row, r) => row.map(([a, b], i) => [a, b, exam.answers[r][i], exam.times[r][i]]));
+    const result = TWO_DIGIT.score(rows);
+    const past = (state.exams || []).filter((e) => e.rows.length === rows.length);
+    const best = past.reduce((most, e) => Math.max(most, e.right), 0);
+    const paidToday = past.some((e) => e.coins && SRS.dayIndex(e.at, ROLLOVER) === today());
+    const isBest = result.right > best;
+    const coins = isBest && !paidToday ? EXAM_COINS : 0;
+    const record = {
+      at: now(),
+      rowSeconds: exam.seconds,
+      seconds: Math.round(exam.used.reduce((x, y) => x + y, 0) / 1000),
+      rows,
+      right: result.right,
+      coins,
+    };
+    state.exams = (state.exams || []).concat([record]).slice(-EXAM_KEEP);
+    if (coins) addCoins(coins);
+    save();
+    exam.result = { record, result, isBest };
+    clearTimeout(exam.rowTimer);
+    renderExamResult();
+    render(); // the coins in the header
+  }
+
+  function renderExamResult() {
+    const t = T();
+    const { record, result, isBest } = exam.result;
+    showExamPart('exam-result');
+    $('exam-score').innerHTML = '<b>' + esc(num(result.right)) + '</b> / ' + esc(num(result.total)) + ' <span>' + esc(t.examRight) + '</span>';
+    $('exam-coins').innerHTML = !isBest ? '' : (record.coins ? coinIcon() : '') + esc(t.examBest + (record.coins ? ' ' + t.coins(record.coins) : ''));
+    $('exam-rows').innerHTML = record.rows.length > 1
+      ? result.byRow.map((n, i) => '<span class="exam-row-chip">' + esc(t.examRowScore(i + 1)) + ' <b>' + esc(ltr(num(n) + '/' + num(TWO_DIGIT.PER_ROW))) + '</b></span>').join('')
+      : '';
+    const kinds = TWO_DIGIT.KINDS.filter((k) => {
+      const v = result.byKind[k];
+      return v.right + v.wrong + v.blank > 0;
+    });
+    $('exam-kinds').innerHTML = '<thead><tr><th></th><th>' + esc(t.examRightCol) + '</th><th>' + esc(t.examWrongCol) + '</th><th>' + esc(t.examBlankCol) + '</th></tr></thead><tbody>' +
+      kinds.map((k) => {
+        const v = result.byKind[k];
+        const [a, b] = EXAM_EXAMPLES[k];
+        return '<tr><th>' + esc(t.examKinds[k]) + ' <span class="exam-eg">' + esc(fact(a, b)) + '</span></th><td>' + esc(num(v.right)) + '</td><td>' + esc(num(v.wrong)) + '</td><td>' + esc(num(v.blank)) + '</td></tr>';
+      }).join('') + '</tbody>';
+    // The sums to practise, a two-digit one with its steps: 7 × 78 = 490 + 56 = 546.
+    const missed = record.rows.flat().filter((x) => !TWO_DIGIT.isRight(x));
+    $('exam-missed').innerHTML = missed.length
+      ? '<h3>' + esc(t.examMissed) + '</h3><ul class="exam-missed">' + missed.map(([a, b, typed]) => {
+        const k = TWO_DIGIT.kind(a, b);
+        const steps = k === 'split' || k === 'double' ? TWO_DIGIT.steps(a, b) : null;
+        const work = steps ? ' = ' + num(steps[0].value) + ' + ' + num(steps[1].value) : '';
+        return '<li><span class="exam-work">' + esc(ltr(fact(a, b) + work + ' = ' + num(a * b))) + '</span> ' +
+          (typed === null ? '<span class="exam-yours">' + esc(t.examBlank) + '</span>' : '<s class="exam-yours">' + esc(num(typed)) + '</s>') + '</li>';
+      }).join('') + '</ul>'
+      : '';
+    $('exam-history').innerHTML = examHistory(record.rows.length);
+    $('exam-sheet').scrollIntoView({ block: 'start' });
+  }
+
+  // A new sheet in the layout of the school's, and a page with its answers,
+  // for practice on paper.
+  function printSheet() {
+    const t = T();
+    const rows = TWO_DIGIT.sheet(TWO_DIGIT.ROWS);
+    const page = (answers) => '<section class="print-page">' +
+      (answers
+        ? '<h2>' + esc(t.printAnswers) + '</h2>'
+        : '<p class="print-name">' + esc(t.printName) + ' ………………………………</p><p class="print-name">' + esc(t.printGroup) + ' …………</p>') +
+      rows.map((row) => '<div class="print-row">' + [0, 1, 2, 3].map((blk) => '<div class="print-block">' +
+        row.slice(blk * TWO_DIGIT.BLOCK, (blk + 1) * TWO_DIGIT.BLOCK).map(([a, b]) => '<div class="print-sum"><span>' + esc(num(a)) + '</span><span>' + esc(t.op) +
+          '</span><span>' + esc(num(b)) + '</span><span>=</span><span class="print-answer">' + (answers ? esc(num(a * b)) : '…………') + '</span></div>').join('') +
+        '</div>').join('') + '</div>').join('') +
+      '</section>';
+    $('print-sheet').innerHTML = page(false) + page(true);
+    window.print();
+  }
+
+  $('open-exam').addEventListener('click', () => openPanel('exam'));
+  $('close-exam').addEventListener('click', closePanel);
+  $('close-exam-result').addEventListener('click', closePanel);
+  $('exam-print').addEventListener('click', printSheet);
+  document.querySelectorAll('.exam-go').forEach((b) => b.addEventListener('click', () => startExam(Number(b.dataset.rows))));
+  $('exam-again').addEventListener('click', () => startExam(exam ? exam.rows.length : TWO_DIGIT.ROWS));
+  $('exam-next-row').addEventListener('click', () => {
+    if (!exam) return;
+    exam.row += 1;
+    startRow();
+  });
+  $('exam-skip').addEventListener('click', () => {
+    if (!exam) return;
+    clearTimeout(exam.idle);
+    exam.typed = '';
+    examMove();
+  });
+  $('exam-end').addEventListener('click', () => endRow(false));
+  $('exam-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sum]');
+    if (!btn || !exam) return;
+    examSave();
+    exam.at = Number(btn.dataset.sum);
+    renderExamGrid();
+  });
+  const examKeypad = $('exam-keypad');
+  examKeypad.addEventListener('mousedown', (e) => e.preventDefault());
+  examKeypad.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ekey]');
+    if (btn) examPress(btn.dataset.ekey);
   });
 
   // ---------- collection and gifts ----------
@@ -8354,6 +9048,7 @@
     if (isTimes()) {
       fill($('table-chips'), range(state.settings.size), t.tableChip, 'table-');
       fill($('extra-chips'), extraChoices(), t.tableChip, 'table-');
+      fill($('two-digit-chips'), TWO_DIGIT.MULTIPLIERS, t.tableChip, 'two-');
     } else {
       fill($('group-chips'), choice().groups, (g) => t.groups[g], 'group-');
     }
@@ -8385,6 +9080,8 @@
       $('size-' + s.size).checked = true;
       for (const n of range(s.size).concat(extraChoices())) $('table-' + n).checked = s.tables.includes(n);
       $('extras-hint').textContent = t.extrasHint(s.size);
+      for (const n of TWO_DIGIT.MULTIPLIERS) $('two-' + n).checked = (s.twoDigit || []).includes(n);
+      $('row-time').value = String(s.rowSeconds ?? TWO_DIGIT.ROW_SECONDS);
     } else {
       for (const g of choice().groups) $('group-' + g).checked = s[app.groupKey].includes(g);
     }
@@ -8478,6 +9175,17 @@
   }
   $('table-chips').addEventListener('change', toggleTable);
   $('extra-chips').addEventListener('change', toggleTable);
+  // MnożenieMax: the multipliers of the two-digit cards, and the time for a
+  // row of the test.
+  $('two-digit-chips').addEventListener('change', () => {
+    state.settings.twoDigit = TWO_DIGIT.MULTIPLIERS.filter((n) => $('two-' + n).checked);
+    save();
+    renderProgress();
+  });
+  $('row-time').addEventListener('change', (e) => {
+    state.settings.rowSeconds = Number(e.target.value);
+    save();
+  });
 
   // StoliceMax and ChemiaMax: the continents or groups of compounds to practise.
   $('group-chips').addEventListener('change', () => {
@@ -8572,17 +9280,23 @@
   // 3 relearning), review_duration (ms). The optimizer wants a number as
   // card_id: 7 × 8 is 708; for a country or compound see CHOICE. Extra
   // columns are for people: the fact and the number typed, or the card and
-  // the card whose answer was picked (an ISO code or a formula), in
+  // the card whose answer was picked (an ISO code or a formula); for a
+  // two-digit card (card_id 10000 + 10 × multiplier + tens digit, 10077 for
+  // 7 × 7_) the sum asked, and in help 'steps' or 'split' when it was
+  // answered in steps. In
   // JęzykiMax for a card answered in the child's own words the answer
   // written, or said after 🎤; in MapkiMax the place, where the pin was and
   // how far from the place (km).
   function logCsv() {
     const rows = ['card_id,review_time,review_rating,review_state,review_duration,' +
-      (isTimes() ? 'fact,typed' : choice().logColumns)];
-    for (const [t, id, rating, st, ms, answer] of state.log) {
-      if (isTimes()) {
+      (isTimes() ? 'fact,typed,help' : choice().logColumns)];
+    for (const [t, id, rating, st, ms, answer, second, help] of state.log) {
+      const two = twoDigitOf(id);
+      if (two) {
+        rows.push([10000 + two.a * 10 + two.t, t, rating, st, ms, two.a + 'x' + second, answer, help || ''].join(','));
+      } else if (isTimes()) {
         const [a, b] = id.split('x').map(Number);
-        rows.push([a * 100 + b, t, rating, st, ms, a + 'x' + b, answer].join(','));
+        rows.push([a * 100 + b, t, rating, st, ms, a + 'x' + b, answer, ''].join(','));
       } else if (isMaps()) {
         rows.push([choice().number(id), t, rating, st, ms, id, ...(answer || ['', '', ''])].join(','));
       } else {
@@ -9381,6 +10095,18 @@
   $('card-body').addEventListener('click', () => {
     if (mode === 'right' && !held) next();
   });
+  // MnożenieMax: Split shows the steps of a two-digit sum asked straight.
+  $('split').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (mode !== 'ask' || !sum || !sum.two || sum.steps) return;
+    pauseTimers();
+    sum.steps = TWO_DIGIT.steps(sum.a, sum.b);
+    sum.split = true;
+    typed = '';
+    feedback = () => stepFeedback(false);
+    renderCard();
+    armGiveUp();
+  });
   $('hold').addEventListener('click', (e) => {
     e.stopPropagation();
     hold();
@@ -9460,9 +10186,21 @@
     setTimeout(() => btn.classList.remove('pressed'), 120);
   };
 
+  // The digits of a key, in Western, Persian or Arabic digits; -1 for another key.
+  const keyDigit = (e) => (e.key.length === 1 ? '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩0123456789'.indexOf(e.key) % 10 : -1);
+
   document.addEventListener('keydown', (e) => {
     if (panelOpen()) {
       if (e.key === 'Escape') closePanel();
+      else if (exam && !$('exam-run').hidden && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        // MnożenieMax: typing the answers of the test.
+        const digit = keyDigit(e);
+        const key = digit >= 0 ? String(digit) : e.key === 'Backspace' ? 'del' : e.key === 'Enter' ? 'ok' : null;
+        if (!key || (key === 'ok' && e.target.closest && e.target.closest('button'))) return;
+        e.preventDefault();
+        examPress(key);
+        pressed(examKeypad.querySelector('[data-ekey="' + key + '"]'));
+      }
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) {
@@ -9478,7 +10216,7 @@
     const t = e.target;
     if (t.closest && t.closest('input, textarea, select')) return;
     const onButton = t.closest && t.closest('button') && !t.closest('#keypad, #choices');
-    const digit = e.key.length === 1 ? '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩0123456789'.indexOf(e.key) % 10 : -1;
+    const digit = keyDigit(e);
     if (isMaps()) {
       // MapkiMax: Enter confirms the pin, or moves on after a right answer;
       // + and - zoom, and the arrows move the map while it has the focus.

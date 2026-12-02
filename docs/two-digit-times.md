@@ -1,6 +1,6 @@
 # MnożenieMax: one-digit × two-digit numbers
 
-A design for practising the kind of test Rada brought home from school: a sheet of 100 products from [Sommenmaker.nl](https://www.sommenmaker.nl/), such as 7 × 78 and 5 × 39. Nothing here is built yet.
+A design for practising the kind of test Rada brought home from school: a sheet of 100 products from [Sommenmaker.nl](https://www.sommenmaker.nl/), such as 7 × 78 and 5 × 39. It is built; [What changed while building](#what-changed-while-building) lists where the app differs from the plan below, and the [README](../README.md#two-digit-numbers) describes it as it is.
 
 ## The sheet
 
@@ -44,7 +44,7 @@ Two additions to MnożenieMax:
 
 A card is a family of sums: one multiplier with one tens digit, such as 7 × 7_ (7 × 71 to 7 × 79). Each time it comes up, the app draws the ones digit (1 to 9) at random, never the sum shown last. The 1000 sums of the sheet can't each be a card, and nobody needs to remember 7 × 78; what has to stay quick is the method for each multiplier, and the family is the unit of that. Multipliers 2 to 9 and tens digits 1 to 9 make 72 cards.
 
-- **Settings.** A new section "Liczby dwucyfrowe" (Two-digit numbers) with chips for the multipliers 2 to 9, like the tables. All off by default, so the other children's MnożenieMax does not change; switched on for Rada.
+- **Settings.** A new section "Liczby dwucyfrowe" (Two-digit numbers) with chips for the multipliers 2 to 9, like the tables. All on by default, for everyone (see [What changed while building](#what-changed-while-building)).
 - **Queue.** The cards join the table facts in the same queue, the same limit of new cards a day, the same coins and the same day bonus. The next card is never the same family as the last.
 - **Progress square.** A second square under the first: rows 2 to 9, columns 1_ to 9_, in the same four colours.
 
@@ -95,6 +95,10 @@ A button "Sprawdzian" next to "Sklep" in the header of MnożenieMax opens a test
 - Other methods for some sums: 7 × 97 = 700 − 21, 5 × 78 = 780 ÷ 2. Splitting always works, so it comes first; these can be offered as a second way on the worked sum once splitting is quick.
 - Two-digit × two-digit, for later years.
 
-## Open questions
+## What changed while building
 
-- Should anyone besides Rada get the two-digit cards switched on?
+- **On for everyone, once the facts are learned.** The two-digit cards are on for every child. A new card of a multiplier comes only once its facts (7 × 1 to 7 × 9 for 7) have left their first-day steps, so a child still learning the tables meets 7 × 78 after 7 × 8. For Rada every multiplier is ready.
+- **The button "Sprawdzian" is under the keypad**, not in the header: in the header it took a second line at every width up to 1440 pixels, and a third on a phone.
+- **After Split** the card says "Dobrze! Następnym razem spróbuj bez rozkładania." (Right! Next time, try it without splitting.) rather than the usual words for Hard, which speak of the time taken.
+- **A best score pays once a day** for each length of test, so a poor test followed by a better one cannot be repeated for coins.
+- In a row, Delete with nothing typed takes back the answer of the sum, and "Koniec rzędu" (End the row) ends the row early.
