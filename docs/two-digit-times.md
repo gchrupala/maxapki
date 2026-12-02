@@ -17,6 +17,8 @@ A design for practising the kind of test Rada brought home from school: a sheet 
 
 The first five kinds are rules or facts. Only the last needs a method: split the two-digit number into tens and ones, multiply each, add (7 × 78 = 7 × 70 + 7 × 8 = 490 + 56 = 546). It is more than half of the sheet.
 
+The blocks stand in 5 rows of 4, so 20 sums a row. The class gets 2 minutes a row, 10 minutes in all: 6 seconds a sum on average. A row has about 9 sums of the first five kinds and 11 of the last. At about 3 seconds each for the easy ones, written, that leaves about 90 seconds for 11 two-digit sums: **about 8 seconds each**.
+
 ## Rada's result
 
 | Kind | Right | Wrong | Blank | Can't read |
@@ -25,18 +27,18 @@ The first five kinds are rules or facts. Only the last needs a method: split the
 | 3 to 9 × a two-digit number (56) | 12 | 4 | 35 | 5 |
 
 - The rules and the facts are secure. MnożenieMax agrees: every fact of the tables 1 to 10 is mastered (an interval of 21 days or more), answered in about 2 to 3 seconds (median), almost never wrong.
-- The 35 blanks are all sums of the last kind, spread over the whole sheet: she skipped them rather than ran out of sheet. She can do them (8 × 92 = 736 is right), but not fast enough for a timed sheet.
+- The 35 blanks are all sums of the last kind. Every row has 4 to 9 of them, spread over its four blocks: in each row she did the easy sums, skipped the hard ones, and the 2 minutes ran out before she came back. She can do them (8 × 92 = 736 is right), but she wrote an answer to 21 of the 56, about 4 a row, where the time asks for 11.
 - In all four wrong answers the last digit is right and the tens are wrong: 7 × 15 = 175, 5 × 29 = 125, 5 × 28 = 150, 5 × 95 = 575. The carry from the ones into the tens is lost. Splitting first (5 × 20 = 100, 5 × 9 = 45, 100 + 45) keeps the carry in one plain addition.
 - 7 × 25 = 175 is right, though marked with a cross. Her 4 can look like a 9, so 1 × 4 and 3 × 15, also crossed, may be right too.
 
-So the practice she needs is the splitting method, until it is quick; not more table facts.
+So the practice she needs is the splitting method, until it takes about 8 seconds; not more table facts.
 
 ## The update
 
 Two additions to MnożenieMax:
 
 1. **Two-digit cards**, scheduled with FSRS like the table facts: practice of the method, with the steps shown while it is new.
-2. **"Sprawdzian" (Test)**: a timed sheet of 100 sums, made like the school sheet, with a result by kind and a history of scores.
+2. **"Sprawdzian" (Test)**: a sheet of 100 sums made like the school's, timed like it at 2 minutes a row, with a result by kind and a history of scores.
 
 ### Two-digit cards
 
@@ -60,31 +62,32 @@ The child types into each box in turn; the box being filled is outlined. A box i
 
 The steps thus fade by themselves: a family is practised with them on its first day, and asked straight once it has passed its learning steps. A lapse brings them back.
 
-**Times.** A two-step sum takes longer than a fact, so these cards have their own times: Easy within 10 seconds, Hard after 25, and a time limit of 60 seconds (the fact cards keep 4, 10 and the setting). Only the straight question is timed for Easy.
+**Times.** A two-step sum takes longer than a fact, so these cards have their own times: Easy within 8 seconds, the pace of the test; Hard after 20; and a time limit of 30 seconds (the fact cards keep 4, 10 and the setting). Only the straight question is timed for Easy. A family she answers in 8 seconds is thus spaced out quickly, and one that takes longer keeps coming back.
 
 ### Sprawdzian
 
 A button "Sprawdzian" next to "Sklep" in the header of MnożenieMax opens a test like the school sheet.
 
-- **Sums.** 100, first number 1 to 10 and second 1 to 100, both at random, as on the sheet. Always all kinds, whatever is switched on in the settings.
-- **Screen.** One block of 5 at a time, like the paper, with the keypad. The sum being answered is outlined; tapping another sum of the block moves to it. An answer goes in when it has as many digits as the right one, on OK, or after 3 seconds, without saying whether it is right. "Pomiń" (Skip) leaves a sum blank; after the 100th the skipped ones come again while there is time. Skipping the hard sums first is what Rada did on paper, and is a fair way to take a timed test.
-- **Time.** A line at the top shrinks with the time left. The test ends when the time is up or every sum has an answer. Setting "Czas sprawdzianu" (Time for the test): 5, 8, 10 or 15 minutes, or no limit; 10 by default until we know the school's.
-- **Result.** Right out of 100 and the time taken; a table by kind (as in [Rada's result](#radas-result)): right, wrong, blank; the wrong and blank two-digit sums, each with its steps; the scores of the last 10 tests as small bars.
-- **Coins.** A test with the best score so far pays 10 coins. Tests do not change the schedule of the cards.
+- **Sums.** 100 in 5 rows of 20, first number 1 to 10 and second 1 to 100, both at random, as on the sheet. Always all kinds, whatever is switched on in the settings.
+- **Length.** "Cały arkusz" (Whole sheet): 5 rows, 10 minutes, as at school. "Jeden rząd" (One row): 20 sums in 2 minutes, short enough for every day after the cards.
+- **Screen.** One row at a time: its 4 blocks of 5 side by side on a tablet, one block at a time on a phone. The sum being answered is outlined; tapping another sum of the row moves to it. An answer goes in when it has as many digits as the right one, on OK, or after 3 seconds, without saying whether it is right. "Pomiń" (Skip) leaves a sum blank; after the 20th the skipped ones of the row come again while its time lasts. Skipping the hard sums first is what Rada did on paper, and is a fair way to take a timed test.
+- **Time.** Each row has its own time, 2 minutes, shown as a shrinking line. When it is up, or every sum of the row has an answer, the row closes with its blanks; time left over is not carried on. "Następny rząd" (Next row) starts the next one. Setting "Czas na rząd" (Time a row): 1, 1½, 2 or 3 minutes, or no limit; 2 by default. Starting at 3 minutes and coming down to 2 lets her reach the school's pace in steps.
+- **Result.** Right out of 100 (or 20) and right in each row; a table by kind (as in [Rada's result](#radas-result)): right, wrong, blank; the wrong and blank two-digit sums, each with its steps; the scores of the last 10 tests of that length as small bars.
+- **Coins.** A test with the best score so far for its length pays 10 coins. Tests do not change the schedule of the cards.
 - **Paper.** "Drukuj arkusz" (Print a sheet) on the result screen prints a new sheet in the school layout, with the answers on a second page, for practice on paper: the real test is written, not typed.
 
 ## Code
 
 - `index.html`
   - `twoDigitCard(a, t)`: cards with ids such as `7x7_`, in the same store (`times-table-cards-v2`), so moving progress and the GitHub backup carry them with no change. `activeCards()` adds those whose multiplier is switched on.
-  - Settings layout 7 adds `twoDigit: []` (the multipliers switched on) and `testMinutes: 10`; `upgradeTimes()` fills them in.
+  - Settings layout 7 adds `twoDigit: []` (the multipliers switched on) and `rowSeconds: 120`; `upgradeTimes()` fills them in.
   - The sum on show: a new `instance` ({ a, b, steps, split }) beside `typed`. `submit()` compares with `a × b` of the instance; `renderCard()` draws the steps; the digit input fills the box being answered.
   - `cfg(card)`: the times of the card's kind instead of `app.fastSeconds` alone.
   - The review log gets the sum itself for two-digit cards (the card id no longer says it) and whether Split was used; the CSV columns `fact,typed` stay.
-  - The test: its own screen and state; past tests saved as `tests: [{ at, limit, seconds, sums: [[a, b, typed or null, ms]] }]` in the same store.
+  - The test: its own screen and state; past tests saved as `tests: [{ at, rowSeconds, rows: [[[a, b, typed or null, ms], …]] }]` in the same store.
   - The second progress square in `buildSquare()`.
 - `i18n.js`: the new text in Polish, English, Dutch, Spanish and Persian.
-- `tests/two-digit.test.js`: drawing the ones digit (all of 1 to 9 come, never twice running), the steps of a sum, grading with and without Split, the sheet generator (100 sums, every kind present over many sheets), scoring a test by kind.
+- `tests/two-digit.test.js`: drawing the ones digit (all of 1 to 9 come, never twice running), the steps of a sum, grading with and without Split, the sheet generator (100 sums, every kind present over many sheets), the row ending on time or when every sum is answered, scoring a test by kind and by row.
 - `README.md`: a section on the two-digit cards and the test.
 
 ## Later, if needed
@@ -94,5 +97,4 @@ A button "Sprawdzian" next to "Sklep" in the header of MnożenieMax opens a test
 
 ## Open questions
 
-- How long does the school give for the sheet? That sets the default for the test, and whether 10 seconds is the right bar for Easy.
 - Should anyone besides Rada get the two-digit cards switched on?
