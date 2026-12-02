@@ -442,9 +442,10 @@
   /* BiologiaMax: the butterflies fly over everything, the message too. */
   .confetti.flutter { z-index: 34; }
   /* MnożenieMax: the test papers, the plane and its banner over the message,
-     and the ropes and the net over them. */
-  .paper-show { position: fixed; inset: 0; z-index: 33; overflow: hidden; pointer-events: none; direction: ltr; }
-  .confetti.net { z-index: 35; }
+     and the ropes and the hook over them. The layer of the papers takes the
+     taps while the page is carried away. */
+  .paper-show { position: fixed; inset: 0; z-index: 33; overflow: hidden; direction: ltr; }
+  .confetti.hook { z-index: 35; }
   .test-paper {
     position: absolute;
     left: 0;
@@ -6688,8 +6689,10 @@
   // MnożenieMax: a trophy cup brings test papers. They flutter down from the
   // top, each with the score of the cup written in red at the bottom, and
   // settle at the bottom of the screen. Then a plane flies by towing a
-  // banner with the cup on it; a net shoots out of it, scoops up the papers
-  // and the message, and is dragged off the screen with them.
+  // banner with the cup on it. A metal hook drops from it on a chain, hooks
+  // everything on the screen (the page, the shop, the papers and the
+  // message) and drags it all off with the plane. Once the plane has gone,
+  // the page and the shop drop back into place.
   const PAPERS_MAX_MS = 16000;
   const PLANE_SVG = '<svg viewBox="0 0 100 50" aria-hidden="true">' +
     '<path d="M6 10h9l9 15H8z" fill="#c1121f" stroke="#6e0a12" stroke-width="1" stroke-linejoin="round"/>' +
@@ -6710,21 +6713,33 @@
     const rand = (a, b) => a + Math.random() * (b - a);
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
     const ease = (k) => k * k * (3 - 2 * k);
+    const bounce = (k) => {
+      if (k < 1 / 2.75) return 7.5625 * k * k;
+      if (k < 2 / 2.75) return 7.5625 * (k -= 1.5 / 2.75) * k + 0.75;
+      if (k < 2.5 / 2.75) return 7.5625 * (k -= 2.25 / 2.75) * k + 0.9375;
+      return 7.5625 * (k -= 2.625 / 2.75) * k + 0.984375;
+    };
     const score = percent(reward(id).score);
     const { colors } = reward(id);
 
+    // The layer of the papers and the plane also keeps taps off the page
+    // while it is carried away.
     const layer = document.createElement('div');
     layer.className = 'paper-show';
     layer.setAttribute('aria-hidden', 'true');
     document.body.appendChild(layer);
     const canvas = document.createElement('canvas');
-    canvas.className = 'confetti net';
+    canvas.className = 'confetti hook';
     canvas.setAttribute('aria-hidden', 'true');
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * ratio);
     canvas.height = Math.round(H * ratio);
+
+    // The hook, and the size of the bundle it carries.
+    const Rh = Math.max(22, Math.min(52, Math.min(W, H) * 0.06));
+    const Rb = Math.max(60, Math.min(140, Math.min(W, H) * 0.16));
 
     // The papers: lines of sums, and the score in red at the bottom.
     const pw = Math.round(Math.max(54, Math.min(96, Math.min(W, H) * 0.12)));
@@ -6738,12 +6753,11 @@
       el.style.fontSize = Math.round(pw * 0.2) + 'px';
       el.innerHTML = Array.from({ length: 5 }, () => '<i style="width: ' + Math.round(rand(45, 85)) + '%"></i>').join('') + '<b>' + esc(score) + '</b>';
       layer.appendChild(el);
-      const x1 = rand(0, W - pw);
       return {
         el,
         start: rand(0, 1.6) + i * 0.02,
         fall: rand(2.1, 2.9),
-        x1,
+        x1: rand(0, W - pw),
         y1: H - ph - rand(0, ph * 0.35),
         drift: rand(-0.12, 0.12) * W,
         sway: rand(18, 42) * size,
@@ -6751,8 +6765,8 @@
         phase: rand(0, Math.PI * 2),
         rest: rand(-24, 24),
         tilt: rand(18, 30),
-        off: [rand(-0.5, 0.5), rand(-0.45, 0.45)],
-        delay: rand(0, 0.25),
+        off: [rand(-0.95, 0.95), rand(0.55, 1.7)],
+        delay: rand(0.1, 0.4),
       };
     });
     // Where a paper is while it falls: [x, y, degrees, width scale], or null before.
@@ -6771,7 +6785,36 @@
       ];
     };
 
-    // The plane, the banner it tows, and the net.
+    // Everything else on the screen: the page, and the sheet of an open
+    // panel such as the shop. Each is hooked by the middle of what shows of
+    // it, made small, and hangs under the hook.
+    const open = [...document.querySelectorAll('.panel')].find((p) => !p.hidden);
+    const bigs = [document.querySelector('.app'), open && open.querySelector('.sheet')].filter(Boolean).map((el, i) => {
+      const r = el.getBoundingClientRect();
+      const x1 = Math.max(0, r.left);
+      const x2 = Math.min(W, r.right);
+      const y1 = Math.max(0, r.top);
+      const y2 = Math.min(H, r.bottom);
+      const at = [(x1 + x2) / 2, (y1 + y2) / 2];
+      return {
+        el,
+        at,
+        origin: (at[0] - r.left).toFixed(1) + 'px ' + (at[1] - r.top).toFixed(1) + 'px',
+        small: Math.min(0.6, (1.9 * Rb) / Math.max(1, r.width, r.height)),
+        off: i ? [0.3, 1.0] : [-0.2, 1.25],
+        tilt: i ? 9 : -6,
+        delay: i ? 0.08 : 0,
+        back: i ? 0.15 : 0,
+        before: { translate: el.style.translate, scale: el.style.scale, rotate: el.style.rotate, transformOrigin: el.style.transformOrigin },
+      };
+    });
+    const scrim = open ? { transition: open.style.transition, backgroundColor: open.style.backgroundColor } : null;
+    // Carried off the edge, the page must not make the window scroll.
+    const html = document.documentElement;
+    const overflow = html.style.overflow;
+    html.style.overflow = 'hidden';
+
+    // The plane and the banner it tows.
     const landed = Math.max(...papers.map((p) => p.start + p.fall));
     const tPlane = landed + 0.35;
     const planeW = Math.round(Math.max(96, Math.min(190, W * 0.17)));
@@ -6794,83 +6837,117 @@
     flag.innerHTML = '<div class="plane-cloth">' + rewardIcon(id) + '</div>';
     layer.append(flag, plane);
     const planeAt = (t) => [-planeW + (t - tPlane) * speed, altitude + 4 * size * Math.sin(2 * Math.PI * 0.6 * t)];
-    // The tail, where the banner is towed, and the belly, where the net hangs.
+    // The tail, where the banner is towed, and the belly, where the hook hangs.
     const tail = ([x, y]) => [x + planeW * 0.05, y];
     const belly = ([x, y]) => [x + planeW * 0.52, y + planeH * 0.12];
 
-    const R = Math.max(46, Math.min(110, Math.min(W, H) * 0.13));
-    const pile = [W / 2, H - ph * 0.75];
-    const tNet = tPlane + (0.3 * W + planeW / 2) / speed; // the plane is a third of the way across
-    const OUT = 0.55;
-    const tCatch = tNet + OUT;
-    const tDrag = tCatch + 0.35;
+    // The hook drops when the plane is a third of the way across, hooks
+    // everything in the middle of the screen with a clank, and is dragged off.
+    const target = [W / 2, H * 0.42];
+    const tHook = tPlane + (0.3 * W + planeW / 2) / speed;
+    const DROP = 0.6;
+    const tCatch = tHook + DROP;
+    const tDrag = tCatch + 0.4;
     const trail = (t) => {
       const b = belly(planeAt(t));
-      return [b[0] - planeW * 0.7, b[1] + Math.min(H * 0.32, 230)];
+      return [b[0] - planeW * 0.7, b[1] + Math.min(H * 0.26, 180)];
     };
-    // The middle of the net, its size and how open it is (1 while flying out).
-    const netAt = (t) => {
+    const hookAt = (t) => {
       if (t < tCatch) {
-        const k = ease(clamp01((t - tNet) / OUT));
+        const k = ease(clamp01((t - tHook) / DROP));
         const b = belly(planeAt(t));
-        return [b[0] + (pile[0] - b[0]) * k, b[1] + (pile[1] - b[1]) * k, R * (0.3 + 0.95 * k), 1];
+        return [b[0] + (target[0] - b[0]) * k, b[1] + (target[1] - b[1]) * k];
       }
-      if (t < tDrag) return [pile[0], pile[1], R * (1.25 - 0.25 * ((t - tCatch) / (tDrag - tCatch))), 1 - (t - tCatch) / (tDrag - tCatch)];
+      if (t < tDrag) {
+        const shake = Math.sin((t - tCatch) * 45) * 3 * size * (1 - (t - tCatch) / (tDrag - tCatch));
+        return [target[0] + shake, target[1]];
+      }
       const k = ease(clamp01((t - tDrag) / 1.1));
       const to = trail(t);
-      return [pile[0] + (to[0] - pile[0]) * k, pile[1] + (to[1] - pile[1]) * k, R, 0];
+      return [target[0] + (to[0] - target[0]) * k, target[1] + (to[1] - target[1]) * k];
     };
-
-    // The message joins the papers in the net. Its middle is read when the net catches it.
+    // How far a thing has been pulled into the bundle under the hook (0 to 1).
+    const pulled = (it, t) => ease(clamp01((t - tCatch - it.delay) / 0.6));
+    const into = (it, t, from) => {
+      const k = pulled(it, t);
+      const [hx, hy] = hookAt(t);
+      return [from[0] + (hx + it.off[0] * Rb - from[0]) * k, from[1] + (hy + it.off[1] * Rb - from[1]) * k, k];
+    };
+    const bannerItem = { delay: 0.05, off: [0.1, 0.7] };
     let bannerFrom = null;
-    const caught = (p, t, from) => {
-      const k = ease(clamp01((t - tCatch - p.delay) / 0.55));
-      const [nx, ny] = netAt(t);
-      return [from[0] + (nx + p.off[0] * R - from[0]) * k, from[1] + (ny + p.off[1] * R - from[1]) * k, k];
-    };
-    const bannerItem = { delay: 0.05, off: [0, -0.05] };
+    let tBack = null; // when the page starts to drop back
 
-    const drawNet = (x, y, r, open) => {
+    // A grappling hook of steel, hanging from its ring at (x, y), turned by angle.
+    const drawHook = (x, y, angle) => {
       ctx.save();
-      const rx = r * (1 + 0.2 * open);
-      const ry = r * (0.85 - 0.45 * open);
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(120, 90, 50, 0.08)';
-      ctx.fill();
-      ctx.clip();
-      ctx.strokeStyle = '#6b4f2a';
-      ctx.lineWidth = 1.4 * size;
-      ctx.beginPath();
-      const step = r / 3.2;
-      for (let k = -2 * rx; k <= 2 * rx; k += step) {
-        ctx.moveTo(x + k - rx, y - rx);
-        ctx.lineTo(x + k + rx, y + rx);
-        ctx.moveTo(x + k + rx, y - rx);
-        ctx.lineTo(x + k - rx, y + rx);
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const s = Rh;
+      const shape = () => {
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.3);
+        ctx.lineTo(0, s * 1.7);
+        ctx.moveTo(0, s * 1.7);
+        ctx.quadraticCurveTo(-s * 0.95, s * 1.75, -s * 0.9, s * 0.95);
+        ctx.moveTo(0, s * 1.7);
+        ctx.quadraticCurveTo(s * 0.95, s * 1.75, s * 0.9, s * 0.95);
+        ctx.moveTo(0, s * 1.7);
+        ctx.quadraticCurveTo(-s * 0.2, s * 1.5, -s * 0.12, s * 1.2);
+      };
+      for (const [width, color] of [[0.32, '#2f3744'], [0.2, '#97a3b6'], [0.06, '#f2f6fa']]) {
+        shape();
+        ctx.lineWidth = s * width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
       }
-      ctx.stroke();
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * s * 0.9, s * 0.78);
+        ctx.lineTo(side * s * 1.1, s * 1.14);
+        ctx.lineTo(side * s * 0.76, s * 1.1);
+        ctx.closePath();
+        ctx.fillStyle = '#97a3b6';
+        ctx.fill();
+        ctx.lineWidth = s * 0.06;
+        ctx.strokeStyle = '#2f3744';
+        ctx.stroke();
+      }
+      for (const [width, color] of [[0.16, '#2f3744'], [0.08, '#c9d2de']]) {
+        ctx.beginPath();
+        ctx.arc(0, s * 0.12, s * 0.2, 0, Math.PI * 2);
+        ctx.lineWidth = s * width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
       ctx.restore();
-      ctx.strokeStyle = '#4a3518';
-      ctx.lineWidth = 2.6 * size;
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
     };
-    const line = (a, b, width, color) => {
+    const line = (a, b, width, color, dash) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
       ctx.beginPath();
       ctx.moveTo(a[0], a[1]);
       ctx.lineTo(b[0], b[1]);
       ctx.stroke();
+      ctx.setLineDash([]);
     };
 
+    const placeBig = (b, dx, dy, scale, deg) => {
+      b.el.style.transformOrigin = b.origin;
+      b.el.style.translate = dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px';
+      b.el.style.scale = scale.toFixed(4);
+      b.el.style.rotate = deg.toFixed(2) + 'deg';
+    };
     const start = performance.now();
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
+      for (const b of bigs) Object.assign(b.el.style, b.before);
+      if (open) Object.assign(open.style, scrim);
+      html.style.overflow = overflow;
       layer.remove();
       canvas.remove();
       banner.remove();
@@ -6882,6 +6959,18 @@
         const t = Math.max(0, now - start) / 1000;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.clearRect(0, 0, W, H);
+        if (tBack !== null) {
+          // The page and the shop drop back into place, with a bounce.
+          let still = true;
+          for (const b of bigs) {
+            const k = clamp01((t - tBack - b.back) / 0.9);
+            if (k < 1) still = false;
+            placeBig(b, 0, -1.05 * H * (1 - bounce(k)), 1, 0);
+          }
+          if (still) return finish();
+          requestAnimationFrame(frame);
+          return;
+        }
         for (const p of papers) {
           const f = falling(p, t);
           if (!f) {
@@ -6892,10 +6981,10 @@
           let [x, y, deg, sx] = f;
           let shrink = 1;
           if (t > tCatch) {
-            const [cx, cy, k] = caught(p, t, [p.x1 + pw / 2, p.y1 + ph / 2]);
+            const [cx, cy, k] = into(p, t, [p.x1 + pw / 2, p.y1 + ph / 2]);
             x = cx - pw / 2;
             y = cy - ph / 2;
-            shrink = 1 - 0.55 * k;
+            shrink = 1 - 0.6 * k;
           }
           p.el.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) rotate(' + deg.toFixed(1) + 'deg) scale(' + (sx * shrink).toFixed(3) + ', ' + shrink.toFixed(3) + ')';
         }
@@ -6905,9 +6994,18 @@
             bannerFrom = [b.left + b.width / 2, b.top + b.height / 2];
             banner.style.animation = 'none';
             banner.style.opacity = '1';
+            // The dimmed screen behind the shop clears as the shop goes.
+            if (open) {
+              open.style.transition = 'background-color 0.5s';
+              open.style.backgroundColor = 'transparent';
+            }
           }
-          const [cx, cy, k] = caught(bannerItem, t, bannerFrom);
+          const [cx, cy, k] = into(bannerItem, t, bannerFrom);
           banner.style.transform = 'translateX(-50%) translate(' + (cx - bannerFrom[0]).toFixed(1) + 'px, ' + (cy - bannerFrom[1]).toFixed(1) + 'px) scale(' + (1 - 0.65 * k).toFixed(3) + ') rotate(' + (-8 * k).toFixed(1) + 'deg)';
+          for (const b of bigs) {
+            const [cx2, cy2, k2] = into(b, t, b.at);
+            placeBig(b, cx2 - b.at[0], cy2 - b.at[1], 1 - (1 - b.small) * k2, b.tilt * k2);
+          }
         }
         if (t >= tPlane) {
           const at = planeAt(t);
@@ -6920,11 +7018,21 @@
           flag.style.visibility = 'visible';
           line(tl, [fx + flagW, fy + flagH * 0.15], 1.2 * size, '#5b6680');
           line(tl, [fx + flagW, fy + flagH * 0.85], 1.2 * size, '#5b6680');
-          if (t >= tNet) {
-            const [nx, ny, r, open] = netAt(t);
-            line(belly(at), [nx, ny - r * (0.85 - 0.45 * open)], 1.6 * size, '#4a3518');
-            drawNet(nx, ny, r, open);
-            if (t > tDrag + 1.2 && nx - R * 1.3 > W && at[0] > W) return finish();
+          if (t >= tHook) {
+            const [hx, hy] = hookAt(t);
+            const b = belly(at);
+            line(b, [hx, hy], 2.6 * size, '#3c4554', [5 * size, 3 * size]);
+            drawHook(hx, hy, Math.atan2(b[0] - hx, hy - b[1]));
+            // Once the plane, the hook and all it carries are off the screen,
+            // the papers and the message are gone, and the page comes back.
+            if (t > tDrag + 1.2 && hx - 2 * Rb > W && at[0] > W) {
+              tBack = t;
+              for (const p of papers) p.el.remove();
+              banner.remove();
+              plane.remove();
+              flag.remove();
+              ctx.clearRect(0, 0, W, H);
+            }
           }
         }
       } catch (e) {
