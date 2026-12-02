@@ -101,4 +101,5 @@ A button "Sprawdzian" next to "Sklep" in the header of MnożenieMax opens a test
 - **The button "Sprawdzian" is under the keypad**, not in the header: in the header it took a second line at every width up to 1440 pixels, and a third on a phone.
 - **After Split** the card says "Dobrze! Następnym razem spróbuj bez rozkładania." (Right! Next time, try it without splitting.) rather than the usual words for Hard, which speak of the time taken.
 - **A best score pays once a day** for each length of test, so a poor test followed by a better one cannot be repeated for coins.
+- **The steps can be left.** "Od razu wynik" (Just the answer) under the steps, or a tap on the answer line, asks the sum straight, rated by its time. A child who can already do the sum need not go through the steps.
 - In a row, Delete with nothing typed takes back the answer of the sum, and "Koniec rzędu" (End the row) ends the row early.

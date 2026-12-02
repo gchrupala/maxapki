@@ -751,6 +751,7 @@
   .card.is-right .steps .box { color: var(--good); border-color: var(--good); }
   .card.is-wrong .steps .box.is-done { color: var(--ink); }
   .split-btn { align-self: center; }
+  .slot.leaves-steps { cursor: pointer; }
 
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes shake {
@@ -1425,6 +1426,7 @@
           </div>
           <div class="steps" id="steps" data-app="times" hidden></div>
           <button type="button" class="ghost-btn split-btn" id="split" data-app="times" data-t="split" hidden>Split</button>
+          <button type="button" class="ghost-btn split-btn" id="direct" data-app="times" data-t="direct" hidden>Just the answer</button>
           <div class="place" data-app="capitals" aria-live="polite">
             <span class="flag" id="flag" aria-hidden="true"></span>
             <span class="country" id="country"></span>
@@ -3081,8 +3083,9 @@
   // two ({ a, t } of the card) and, while it is asked in steps, steps
   // (TWO_DIGIT.steps), box (the step being answered), got (the values of the
   // steps answered), missed (steps answered wrong first), fixing (the step
-  // was wrong: its right value shows in grey, to be typed) and split (the
-  // child asked for the steps).
+  // was wrong: its right value shows in grey, to be typed), split (the
+  // child asked for the steps) and direct (the child left the steps to give
+  // the answer straight away).
   let sum = null;
   const lastDrawn = {}; // MnożenieMax: the second number shown last of each two-digit card
   let options = []; // the apps with four answers: the cards whose answers are the choices
@@ -3377,7 +3380,7 @@
     state.cards[c.id] = updated;
     const entry = [now(), c.id, grade, STATE_CODES[c.type], Math.round(ms), logged];
     // A two-digit card: the second number of the sum, and how it was asked.
-    if (sum && sum.two) entry.push(sum.b, sum.split ? 'split' : sum.steps ? 'steps' : '');
+    if (sum && sum.two) entry.push(sum.b, sum.split ? 'split' : sum.steps ? 'steps' : sum.direct ? 'direct' : '');
     state.log.push(entry);
 
     const d = daily();
@@ -3883,8 +3886,10 @@
       $('qb').textContent = num(sum.b);
       const slot = $('slot');
       slot.textContent = '';
-      // In steps, the digits go into the step being answered.
+      // In steps, the digits go into the step being answered; a tap on the
+      // answer line leaves them.
       const inSteps = !!sum.steps;
+      slot.classList.toggle('leaves-steps', mode === 'ask' && inSteps);
       if (mode === 'wrong') {
         const answer = String(sum.a * sum.b);
         slot.append(num(typed));
@@ -3900,6 +3905,7 @@
       slot.classList.toggle('empty', mode === 'ask' && typed === '' && !inSteps);
       renderSteps();
       $('split').hidden = !(mode === 'ask' && sum.two && !inSteps);
+      $('direct').hidden = !(mode === 'ask' && inSteps && sum.box < sum.steps.length - 1);
       el.classList.toggle('has-steps', inSteps);
     } else if (isMaps()) {
       const place = BY_PLACE[c.id];
@@ -10106,6 +10112,31 @@
     feedback = () => stepFeedback(false);
     renderCard();
     armGiveUp();
+  });
+  // MnożenieMax: "Just the answer" leaves the steps, and the sum is asked
+  // straight; so does a tap on the answer line. A step answered wrong
+  // before still makes the card Again.
+  function leaveSteps() {
+    if (mode !== 'ask' || !sum || !sum.steps || sum.box >= sum.steps.length - 1) return;
+    pauseTimers();
+    sum.steps = null;
+    sum.box = 0;
+    sum.got = [];
+    sum.fixing = false;
+    sum.direct = true;
+    typed = '';
+    feedback = () => esc(T().typeAnswer);
+    renderCard();
+    armGiveUp();
+  }
+  $('direct').addEventListener('click', (e) => {
+    e.stopPropagation();
+    leaveSteps();
+  });
+  $('slot').addEventListener('click', (e) => {
+    if (mode !== 'ask' || !sum || !sum.steps) return;
+    e.stopPropagation();
+    leaveSteps();
   });
   $('hold').addEventListener('click', (e) => {
     e.stopPropagation();
