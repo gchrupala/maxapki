@@ -115,3 +115,22 @@ test('learning cards are shown early when nothing else is left', () => {
   assert.equal(SRS.pickNext(q, ['s']).id, 's');
   assert.equal(SRS.pickNext(SRS.buildQueues([later], NOW, 10), []), null);
 });
+
+test('a single learning step (JęzykiMax): a new card known at once is done for the day', () => {
+  const cfg = { ...SRS.DEFAULTS, learningSteps: [10], fuzz: false };
+  const t0 = new Date(2026, 0, 5, 12).getTime();
+  const good = SRS.answer(SRS.newCard('x'), SRS.GOOD, t0, cfg);
+  assert.equal(good.type, 'review');
+  assert.equal(good.interval, 2);
+  // Two right answers under the default steps lead to the same interval.
+  const two = SRS.answer(SRS.answer(SRS.newCard('x'), SRS.GOOD, t0), SRS.GOOD, t0 + 60000, { ...SRS.DEFAULTS, fuzz: false });
+  assert.equal(two.interval, good.interval);
+  const wrong = SRS.answer(SRS.newCard('x'), SRS.AGAIN, t0, cfg);
+  assert.equal(wrong.due, t0 + 10 * SRS.MINUTE);
+  assert.equal(SRS.answer(wrong, SRS.GOOD, wrong.due, cfg).type, 'review');
+  // A card saved half way through the two default steps.
+  const half = SRS.answer(SRS.newCard('x'), SRS.GOOD, t0);
+  assert.equal(half.step, 1);
+  for (const g of [SRS.HARD, SRS.GOOD]) assert.equal(SRS.answer(half, g, half.due, cfg).type, 'review');
+  assert.equal(SRS.answer(half, SRS.AGAIN, half.due, cfg).due, half.due + 10 * SRS.MINUTE);
+});

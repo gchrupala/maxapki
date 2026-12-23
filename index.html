@@ -2354,8 +2354,13 @@
       storeKey: 'languages-cards-v1',
       // Version of the settings layout; 2 added the level B2.
       layout: 2,
-      // Reading a sentence and four answers takes a while: Easy within 6 seconds.
+      // Reading a sentence and four answers takes a while: Easy within 6
+      // seconds, Hard only after 20.
       fastSeconds: 6,
+      slowSeconds: 20,
+      // One learning step: a new card known at once is done for the day. A
+      // second right answer minutes later hardly changes the FSRS interval.
+      learningSteps: [10],
       // target: the language learned (fr, es, nl, it or pl); levels: A1, A2, B1, B2;
       // translate: once answered, show what the card means in the language
       // of the page; autoSay: read the cards aloud without the speaker
@@ -2639,7 +2644,8 @@
   const now = () => Date.now() + state.clockOffset;
   const today = () => SRS.dayIndex(now(), ROLLOVER);
   const cfg = () => ({ ...SRS.DEFAULTS, desiredRetention: state.settings.retention, fastSeconds: app.fastSeconds,
-    slowSeconds: app.slowSeconds || SRS.DEFAULTS.slowSeconds });
+    slowSeconds: app.slowSeconds || SRS.DEFAULTS.slowSeconds,
+    learningSteps: app.learningSteps || SRS.DEFAULTS.learningSteps });
   // The first device language the app has, e.g. 'nl' for nl-BE; Polish if none.
   function deviceLang() {
     const wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
