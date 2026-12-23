@@ -171,7 +171,7 @@ test('every language has the MapkiMax text', () => {
     assert.equal(t.appName, 'MapkiMax');
     for (const key of ['typeAnswer', 'newOne', 'mapHint', 'pinHint', 'mapAria', 'zoomIn', 'zoomOut', 'zoomHome', 'onTheSpot', 'tooFar',
       'moreNew', 'progressTitle', 'progressSub', 'squareAria', 'continentsAria', 'groupsTitle', 'groupsHint', 'kindsTitle',
-      'newPerDay', 'howP1', 'howP2', 'howP3', 'ruleAnswer', 'ruleWrong', 'ruleSlow', 'ruleRight', 'ruleFast', 'coinsRules',
+      'newPerDay', 'howP1', 'howP2', 'howP3', 'ruleAnswer', 'ruleWrong', 'ruleWrongRating', 'ruleSlow', 'ruleRight', 'ruleFast', 'coinsRules',
       'shopHint', 'yourTrophies', 'noTrophies', 'mapTitle', 'mapView', 'mapViewHint', 'thickBorders', 'countryNames',
       'countryNamesHint']) {
       assert.ok(t[key], `${lang} ${key}`);

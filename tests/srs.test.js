@@ -116,7 +116,7 @@ test('learning cards are shown early when nothing else is left', () => {
   assert.equal(SRS.pickNext(SRS.buildQueues([later], NOW, 10), []), null);
 });
 
-test('a single learning step (JęzykiMax): a new card known at once is done for the day', () => {
+test('a single learning step (JęzykiMax, MapkiMax): a new card known at once is done for the day', () => {
   const cfg = { ...SRS.DEFAULTS, learningSteps: [10], fuzz: false };
   const t0 = new Date(2026, 0, 5, 12).getTime();
   const good = SRS.answer(SRS.newCard('x'), SRS.GOOD, t0, cfg);

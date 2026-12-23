@@ -2381,6 +2381,9 @@
       layout: 1,
       // Not used: the distance from the place gives the rating (mapGrade).
       fastSeconds: SRS.DEFAULTS.fastSeconds,
+      // One learning step, as in JęzykiMax: a new place put within 150 km
+      // is done for the day.
+      learningSteps: [10],
       // continents and kinds: the places to practise. No time limit, as
       // finding a place on the map takes a while.
       // mapView: the first view of the map, 'continent' or 'region';
